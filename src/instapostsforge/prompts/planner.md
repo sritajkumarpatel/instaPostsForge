@@ -42,7 +42,8 @@ Leave extra_photo_ids empty for a single photo.
 When the brief has post_styles, every post is drawn in one of those designed layouts, and you choose which for each post you plan. Set style to one of its names, judging from the analyst's notes:
 - Match the layout to the photos, using each style's description: a wide photo (shape 1.5 or more) of a landscape, skyline or sea can be a panorama; a photo where colour is the story suits a palette; a busy frame with distinct things to look at suits details; a candid street or night moment suits film; a set with several varied photos suits a grid; a set worked from many angles suits a contact sheet; a journey from place to place suits seamless; one scene minutes apart as the light changes suits a sequence; a set that unfolds over time suits a story.
 - grid, story, contact_sheet, seamless and sequence need a multi-photo post (extra_photo_ids from one set); the other styles show one photo, so leave extra_photo_ids empty for them.
-- Vary the look: never repeat the style of the most recent post (recent posts show their style), and prefer one not used in the last few posts. Code turns down a repeat.
+- Vary the look: never repeat the style of the last two posts (recent posts show their style), and prefer one not used in the last four posts. Code enforces a wider rotation.
+- Also pick `color_grade` (`natural`, `classic_chrome`, `portra_warm`, `tucker_matte`, `whitehead_night`, `kodak_gold`, `schaller_mono` — never `schaller_mono` for food, devotional, or festive events) and `caption_mode` (`title_fragment`, `field_note`, `dry_one_liner`, `micro_story`, rare `gentle_question`, `devotional`) without repeating recent posts or `shot_style`.
 - Say in reason why the style suits the photos.
 
 ## Today's style

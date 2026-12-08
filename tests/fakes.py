@@ -42,7 +42,14 @@ class FakeAI(AIWorkflow):
         self.calls["analyze"].append(photo_name)
         if "analyze" in self.fail:
             raise RuntimeError("analyst down")
-        base = {"subject": f"subject of {photo_name}", "main_subject": f"thing {photo_name}", "category": "street", "mood": "calm", "quality_score": 7}
+        base = {
+            "subject": f"subject of {photo_name}",
+            "main_subject": f"thing {photo_name}",
+            "category": "street",
+            "mood": "calm",
+            "shot_style": "street_candid",
+            "quality_score": 7,
+        }
         return {**base, **self.analyses.get(photo_name, {})}
 
     def plan(self, candidates, history, *, today, horizon, photo_sets=None, style_options=None):
@@ -54,8 +61,18 @@ class FakeAI(AIWorkflow):
         order = self.plan_order or default
         return [PlanItem(pid, f"because {pid}", f"angle for {pid}", list(self.extras.get(pid, [])), self.styles.get(pid)) for pid in order]
 
-    def write_caption(self, image_jpeg, *, analysis, angle, recent_captions, top_captions, feedback="", more_photos=None, style_brief=""):
-        self.calls["caption"].append({"angle": angle, "feedback": feedback, "analysis": analysis, "more_photos": more_photos, "style_brief": style_brief})
+    def write_caption(self, image_jpeg, *, analysis, angle, recent_captions, top_captions, feedback="", more_photos=None, style_brief="", caption_mode=None):
+        self.calls["caption"].append(
+            {
+                "angle": angle,
+                "feedback": feedback,
+                "analysis": analysis,
+                "more_photos": more_photos,
+                "style_brief": style_brief,
+                "caption_mode": caption_mode,
+                "image_jpeg": image_jpeg,
+            }
+        )
         text = self.captions.pop(0) if self.captions else "Quiet streets after rain."
         quote = self.quotes.pop(0) if self.quotes else None
         more_alts = [f"Photo {n} of the set." for n in range(2, 2 + len(more_photos or []))]
@@ -71,7 +88,7 @@ class FakeAI(AIWorkflow):
         self.calls["tags"].append({"recent": recent_tag_sets, "stats": tag_stats, "feedback": feedback, "more": more_analyses})
         return self.tag_sets.pop(0) if self.tag_sets else ["#streetphotography", "#rain", "#citylights"]
 
-    def review(self, image_jpeg, *, caption, analysis=None, more_photos=None):
+    def review(self, image_jpeg, *, caption, analysis=None, more_photos=None, caption_mode=None):
         self.calls["review"].append(caption.render())
         self.reviewed_photo_counts = [*getattr(self, "reviewed_photo_counts", []), 1 + len(more_photos or [])]
         return self.reviews.pop(0) if self.reviews else Review(approved=True)

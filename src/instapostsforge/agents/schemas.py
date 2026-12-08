@@ -8,6 +8,35 @@ from pydantic import BaseModel, Field
 
 Category = Literal["landscape", "sky", "city", "street", "people", "food", "animals", "macro", "night", "travel", "event", "abstract"]
 Mood = Literal["calm", "joyful", "energetic", "nostalgic", "dramatic", "romantic", "playful", "awe"]
+ShotStyle = Literal[
+    "wide_vista",
+    "street_candid",
+    "architecture_geometry",
+    "close_up_macro",
+    "minimal_negative_space",
+    "portrait_subject",
+    "silhouette_backlight",
+    "night_lights",
+    "reflection_symmetry",
+    "overhead_detail",
+]
+ColorGrade = Literal[
+    "natural",
+    "classic_chrome",
+    "portra_warm",
+    "tucker_matte",
+    "whitehead_night",
+    "kodak_gold",
+    "schaller_mono",
+]
+CaptionMode = Literal[
+    "title_fragment",
+    "field_note",
+    "dry_one_liner",
+    "micro_story",
+    "gentle_question",
+    "devotional",
+]
 CheckName = Literal["accuracy", "hook", "tone", "length", "quote", "hashtags", "alt_text", "safety"]
 
 
@@ -23,6 +52,10 @@ class Anchor(BaseModel):
 class PhotoAnalysis(BaseModel):
     category: Category
     mood: Mood
+    shot_style: ShotStyle | None = Field(
+        default=None,
+        description="Primary visual composition style, e.g. wide_vista, street_candid, minimal_negative_space.",
+    )
     subject: str = Field(description="The main subject in a few words.")
     main_subject: str = Field(
         description="The main subject as one or two lowercase words, the same wording every time, e.g. moon, dog, sunset, dosa, temple."
@@ -72,6 +105,14 @@ class PlannedPhoto(BaseModel):
     style: str | None = Field(
         default=None,
         description="Only when the brief lists post_styles: the one that suits this post best, by its name. Otherwise empty.",
+    )
+    color_grade: ColorGrade | None = Field(
+        default=None,
+        description="Film-inspired colour treatment for the photo(s), varied across recent posts.",
+    )
+    caption_mode: CaptionMode | None = Field(
+        default=None,
+        description="Natural caption voice (title_fragment, field_note, dry_one_liner, micro_story, gentle_question, devotional).",
     )
 
 

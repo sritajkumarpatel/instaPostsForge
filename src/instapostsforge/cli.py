@@ -28,6 +28,7 @@ def _summary_lines(result) -> list[str]:
         "",
         f"**Status:** {status}",
         f"**Why this photo:** {result.plan_reason}",
+        f"**Visual & voice:** grade={result.color_grade}, caption={result.caption_mode}",
         "",
         "```",
         result.caption.render(),
@@ -265,6 +266,21 @@ def cmd_refresh_token(args) -> int:
     return 0
 
 
+def cmd_style_preview(args) -> int:
+    from .imaging import COLOR_GRADES, prepare_image
+
+    profile = load_profile(args.profile, args.config)
+    raw = args.image.read_bytes()
+    out_dir = Path("drafts") / "style-preview" / args.image.stem
+    out_dir.mkdir(parents=True, exist_ok=True)
+    intensity = float((profile.image.get("color_grading") or {}).get("intensity", 0.65))
+    for grade in COLOR_GRADES:
+        prepared = prepare_image(raw, profile.image, color_grade=grade, grade_intensity=intensity)
+        (out_dir / f"grade_{grade}.jpg").write_bytes(prepared.jpeg)
+    print(f"Saved {len(COLOR_GRADES)} colour grades to {out_dir}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="forge", description="Daily Instagram photo poster with an AI workflow.")
     parser.add_argument("--config", default=DEFAULT_CONFIG_PATH, type=Path)
@@ -287,7 +303,7 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "plan":
             p.add_argument("--days", type=int, default=7)
         if name in ("preview", "post", "plan"):
-            p.add_argument("--style", help="Post style for this run: any (the AI picks), single (as shot), palette, details, film, panorama, notes, popout, grid, story, contact_sheet, seamless or sequence")
+            p.add_argument("--style", help="Post style for this run: any (the AI picks), single (as shot), palette, details, film, mat, ambient_blur, panorama, notes, popout, grid, story, contact_sheet, seamless or sequence")
             p.add_argument("--mood", help="Only photos of this mood for this run")
             p.add_argument("--category", help="Only photos of this category (genre) for this run")
         if name == "refresh-token":
@@ -303,6 +319,10 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "reset":
             p.add_argument("--keep-catalog", action="store_true", help="Keep the photo analyses, so no photo is analysed again")
         p.set_defaults(func=func)
+    sp = sub.add_parser("style-preview", help="Render every colour grade on one local photo")
+    sp.add_argument("image", type=Path, help="Path to a sample JPEG/PNG/HEIC photo")
+    sp.add_argument("--profile", "-p", default="main")
+    sp.set_defaults(func=cmd_style_preview)
     return parser
 
 

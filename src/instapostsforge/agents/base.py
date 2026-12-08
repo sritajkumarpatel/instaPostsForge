@@ -16,6 +16,8 @@ class PlanItem:
     angle: str
     extra_ids: list[str] = field(default_factory=list)  # the other photos of a multi-photo post, in order
     style: str | None = None  # the post style the planner chose, when the style is "any" (styles.py)
+    color_grade: str | None = None
+    caption_mode: str | None = None
 
 
 @dataclass
@@ -65,6 +67,7 @@ class AIWorkflow(ABC):
         feedback: str = "",
         more_photos: list[SetPhoto] | None = None,
         style_brief: str = "",
+        caption_mode: str | None = None,
     ) -> Caption:
         """Caption writer: caption text, optional quote and alt text (hashtags left empty).
         For a multi-photo post, image_jpeg and analysis are the cover and more_photos the rest, in order.
@@ -85,6 +88,12 @@ class AIWorkflow(ABC):
 
     @abstractmethod
     def review(
-        self, image_jpeg: bytes, *, caption: Caption, analysis: dict | None = None, more_photos: list[SetPhoto] | None = None
+        self,
+        image_jpeg: bytes,
+        *,
+        caption: Caption,
+        analysis: dict | None = None,
+        more_photos: list[SetPhoto] | None = None,
+        caption_mode: str | None = None,
     ) -> Review:
         """Reviewer: approves the post, or sends it back with feedback and the checklist items that failed."""

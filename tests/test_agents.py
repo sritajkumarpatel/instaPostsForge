@@ -200,3 +200,18 @@ def test_analyst_sends_the_photo_then_the_file_name():
     first, second = msgs.calls[0]["parts"]
     assert first == Image(b"jpg") and isinstance(second, Text) and "moon.jpg" in second.text
     assert msgs.calls[0]["schema"] is PhotoAnalysis
+
+
+def test_caption_writer_and_reviewer_receive_caption_mode():
+    wf, msgs = workflow(
+        CaptionDraft(caption="bengaluru, 6:20 am.", alt_text="street"),
+        ReviewResult(checks=[], verdict="approve"),
+    )
+    caption = wf.write_caption(
+        b"jpg", analysis={"color_grade": "schaller_mono"}, angle="light", recent_captions=[], top_captions=[], caption_mode="title_fragment"
+    )
+    wf.review(b"jpg", caption=caption, analysis={"color_grade": "schaller_mono"}, caption_mode="title_fragment")
+    assert "title_fragment" in msgs.calls[0]["system"]
+    assert "black-and-white monochrome" in msgs.calls[0]["parts"][-1].text
+    assert "title_fragment" in msgs.calls[1]["system"]
+    assert "$" not in msgs.calls[0]["system"] and "$" not in msgs.calls[1]["system"]

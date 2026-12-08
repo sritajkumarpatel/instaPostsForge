@@ -54,7 +54,7 @@ from .agents.playbooks import CATEGORIES, MOODS
 log = logging.getLogger(__name__)
 
 STYLES = (
-    "any", "single", "palette", "details", "film", "panorama", "notes", "popout",
+    "any", "single", "palette", "details", "film", "mat", "ambient_blur", "panorama", "notes", "popout",
     "grid", "story", "contact_sheet", "seamless", "sequence",
 )
 DESIGNED = tuple(s for s in STYLES if s not in ("any", "single"))  # what "any" chooses from by default
@@ -64,7 +64,7 @@ RETIRED = {"poster", "gallery"}  # styles that no longer exist; a config naming 
 # 10 slides: a grid, contact sheet or story adds one slide of its own), and the fewest it needs.
 MULTI_STYLES = {"grid": 9, "story": 9, "contact_sheet": 9, "seamless": 4, "sequence": 8}
 SET_MINIMUM = {"grid": 3, "story": 2, "contact_sheet": 3, "seamless": 2, "sequence": 3}
-SINGLE_STYLES = ("palette", "details", "film", "panorama", "notes", "popout")  # hold exactly one photo
+SINGLE_STYLES = ("palette", "details", "film", "mat", "ambient_blur", "panorama", "notes", "popout")  # hold exactly one photo
 GRID_SIZES = (9, 6, 4, 3, 2)  # how many photos a grid can hold; others are trimmed to the next size down
 PANORAMA_MIN_SHAPE = 1.5  # width:height a photo needs to make at least two joined slides
 OFF = {"", "any", "all", "auto", "none", "variable"}  # "no filter" for mood and category
@@ -75,6 +75,8 @@ STYLE_GUIDE = {
     "palette": "the photo, then a card of the five colours it is made of; suits photos where colour is the story: sunsets, flowers, food, painted walls, markets",
     "details": "the photo, then close crops on two or three things in it, each labelled; suits busy scenes with distinct things to look at: food, markets, street corners, architecture, temples, macro",
     "film": "one photo on a strip of film with a frame number and a short title; suits candid street, night and travel moments",
+    "mat": "clean, text-free 4:5 gallery mat framing the photo at its own aspect ratio; suits wide landscapes, architecture and minimal frames",
+    "ambient_blur": "the sharp photo centred over a softly blurred, darkened copy of itself on a 4:5 canvas; no text; suits landscapes, night and dramatic skies",
     "panorama": "one wide photo (3:2 or wider, shape 1.5 or more) split into joined slides; suits wide landscapes, skylines and seascapes",
     "notes": "the photo with a few hand-drawn notes, arrows or doodles on top, as one image; suits photos with two or three distinct things to point at, food, street and travel moments, and night skies; never for photos of a deity, shrine or prayer",
     "popout": "an editorial poster: the main subject steps out of the photo's frame onto paper under a big title; only for one clear, sharp subject (a person, vehicle, animal or object) with space around it, never a deity, shrine or prayer, a crowd, a flat scene or a pure landscape",
@@ -88,14 +90,14 @@ STYLE_GUIDE = {
 
 # For any, when the planner's pick can't be used: the single-photo styles that suit each mood, best first.
 MOOD_STYLES = {
-    "calm": ("palette", "details"),
-    "nostalgic": ("film", "palette"),
-    "romantic": ("palette", "film"),
-    "awe": ("panorama", "palette"),
-    "dramatic": ("film", "panorama", "palette"),
-    "joyful": ("details", "palette"),
-    "energetic": ("details", "film"),
-    "playful": ("details", "notes"),
+    "calm": ("mat", "palette", "details", "ambient_blur"),
+    "nostalgic": ("film", "mat", "palette"),
+    "romantic": ("ambient_blur", "palette", "film"),
+    "awe": ("ambient_blur", "panorama", "mat", "palette"),
+    "dramatic": ("ambient_blur", "film", "panorama", "palette"),
+    "joyful": ("details", "palette", "mat"),
+    "energetic": ("details", "film", "ambient_blur"),
+    "playful": ("details", "notes", "film"),
 }
 
 NOTES_CATEGORIES = ("food", "street", "travel", "night", "macro")  # where code's own fallback may pick notes
@@ -304,7 +306,7 @@ def choose_style(
     wide = shape >= PANORAMA_MIN_SHAPE
     name = request.name
     devotional = bool(cover.get("is_devotional"))
-    recent = [s for s in ([last_style] if last_style else []) + list(recent_styles) if s][:2]
+    recent = [s for s in ([last_style] if last_style else []) + list(recent_styles) if s]
     if name == "any":
         allowed = [s for s in request.any_styles if not (s == "notes" and devotional)]  # never draw on a devotional photo
         if "popout" in allowed and popout_ready(cover, popout_available):
@@ -313,7 +315,8 @@ def choose_style(
             allowed.remove("details")
         if "sequence" in allowed and not sequence_ok:  # the photos weren't taken minutes apart
             allowed.remove("sequence")
-        if suggested in allowed and fits(suggested, photo_count, wide) and suggested not in recent[:1]:
+        # Turn down planner repeats within the last 2 posts when alternatives exist.
+        if suggested in allowed and fits(suggested, photo_count, wide) and suggested not in recent[:2]:
             return suggested, None
         if photo_count > 1:
             options = [s for s in MULTI_STYLES if s in allowed and photo_count >= SET_MINIMUM[s]]
@@ -323,10 +326,16 @@ def choose_style(
         else:
             suits = MOOD_STYLES.get(cover.get("mood") or "", ("palette",))
             notes_fit = ("notes",) if cover.get("category") in NOTES_CATEGORIES else ()
-            options = [s for s in (*suits, *notes_fit, "details", "film", "palette", "single") if s in allowed and (s != "panorama" or wide)]
+            options = [s for s in (*suits, *notes_fit, "mat", "ambient_blur", "details", "film", "palette", "single") if s in allowed and (s != "panorama" or wide)]
             options = list(dict.fromkeys(options))
-        options = [s for s in options if s not in recent] or options  # a different style from the last two posts when possible
-        return (random.Random(today.isoformat()).choice(options) if options else FALLBACK), None
+        # Avoid up to the last 4 styles first, then relax to 2, then 1 so feeds don't cycle 2-3 looks endlessly.
+        fresh = (
+            [s for s in options if s not in recent[:4]]
+            or [s for s in options if s not in recent[:2]]
+            or [s for s in options if s not in recent[:1]]
+            or options
+        )
+        return (random.Random(today.isoformat()).choice(fresh) if fresh else FALLBACK), None
     if name in MULTI_STYLES and photo_count < SET_MINIMUM[name]:
         return FALLBACK, f"The {name.replace('_', ' ')} style needs several photos from one outing or place, so today's photo was set as a colour palette instead."
     if name == "popout" and (why := popout_ready(cover, popout_available)):
@@ -433,21 +442,27 @@ def choose_look(
     seed: int,
     photo_count: int = 1,
     last_look: str | None = None,
+    recent_looks: tuple[str, ...] | list[str] = (),
     has_time: bool = False,
     has_place: bool = False,
     settings: dict | None = None,
 ) -> Look:
     """Today's look for a styled post, by rule: the mood and category choose the candidates, the seed
-    picks one, and yesterday's look is avoided when there is another. Never an AI call."""
+    picks one, and recent looks are avoided when there is another. Never an AI call."""
     settings = settings or {}
     rng = random.Random(seed)
     mood, category = analysis.get("mood") or "", analysis.get("category") or ""
     backdrops = _allowed(settings, "backdrops", BACKDROP_NAMES)
     frames = _allowed(settings, "frames", FRAME_NAMES)
     allowed_marks = set(_allowed(settings, "marks", MARK_NAMES))
+    avoid = [l for l in ([last_look] if last_look else []) + list(recent_looks) if l]
 
     def pick(options: list[Look]) -> Look:
-        fresh = [o for o in options if o.name != last_look] or options
+        fresh = (
+            [o for o in options if o.name not in avoid[:3]]
+            or [o for o in options if o.name not in avoid[:1]]
+            or options
+        )
         return rng.choice(fresh) if fresh else Look()
 
     def backdrop_options() -> list[str]:
@@ -457,6 +472,9 @@ def choose_look(
     if style == "popout":  # the subject stands on the page, so the page must be a light paper
         light = [b for b in backdrop_options() if b in POPOUT_BACKDROPS] or [b for b in POPOUT_BACKDROPS if b in backdrops] or ["paper"]
         return pick([Look(backdrop=b) for b in light])
+    if style == "mat":
+        mat_tones = [b for b in backdrop_options() if b in ("paper", "linen", "handmade", "slate", "navy", "kraft")] or ["paper", "slate"]
+        return pick([Look(backdrop=b) for b in mat_tones])
     if style == "grid":
         if 2 <= photo_count <= 4 and "polaroids" in frames and rng.random() < 0.5:
             return Look(frame="polaroids")

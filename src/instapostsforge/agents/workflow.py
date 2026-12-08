@@ -36,8 +36,38 @@ ACCOUNT_FIELDS = (
 
 QUOTE_RULES = {
     "always": "Always include one quote that fits the mood of the photo.",
-    "when_fitting": "Include a quote only when one genuinely fits the photo; otherwise leave it out.",
+    "when_fitting": "Leave quotes out for everyday photos; use a quote only for a verified sacred mantra/shloka on a devotional post or when a short original line truly elevates the image.",
     "never": "Do not include a quote.",
+}
+
+CAPTION_MODE_GUIDES = {
+    "title_fragment": (
+        "Mode: title_fragment (2 to 7 words). Write a quiet, understated title, place, or time fragment "
+        "(e.g. 'waiting for the light.' or 'bengaluru, 6:20 am.'). Do NOT write full explanatory sentences, "
+        "do NOT ask a question, and do NOT add emojis."
+    ),
+    "field_note": (
+        "Mode: field_note (1 short sentence, under 95 chars). Write a grounded documentary note about light, "
+        "weather, timing, or place—like a photographer's margin note (e.g. 'The fog lifted for four minutes, "
+        "then closed back in.'). Do NOT ask a question."
+    ),
+    "dry_one_liner": (
+        "Mode: dry_one_liner (1 short sentence, under 100 chars). An observant, lightly wry line about a small "
+        "truth in the frame (great for street timing, animals, city details). Do NOT ask a question or force a pun."
+    ),
+    "micro_story": (
+        "Mode: micro_story (1 to 3 crisp sentences, up to the character limit). Share a concrete moment around the "
+        "frame—what happened just before, how long you waited, or what you heard—rather than narrating obvious pixels. "
+        "End on a clear statement, NOT a question."
+    ),
+    "gentle_question": (
+        "Mode: gentle_question (1 to 2 short sentences). One natural observation followed by one unforced question "
+        "a friend would actually ask. Keep it plain—no 'let me know in the comments' bait."
+    ),
+    "devotional": (
+        "Mode: devotional. Reverent, personal tone following 'Deities, temples and festivals' in standing instructions; "
+        "end with the traditional devotional greeting/jaikara, never a question."
+    ),
 }
 
 
@@ -166,7 +196,15 @@ class AgentWorkflow(AIWorkflow):
             Plan,
         )
         return [
-            PlanItem(p.photo_id, p.reason, p.angle, list(p.extra_photo_ids), p.style if style_options and p.style in style_options else None)
+            PlanItem(
+                p.photo_id,
+                p.reason,
+                p.angle,
+                list(p.extra_photo_ids),
+                p.style if style_options and p.style in style_options else None,
+                color_grade=p.color_grade,
+                caption_mode=p.caption_mode,
+            )
             for p in result.order
         ]
 
@@ -182,19 +220,39 @@ class AgentWorkflow(AIWorkflow):
         intro = f"This is a multi-photo post of {len(blocks) // 2} photos, shown in this order; photo 1 is the cover."
         return blocks, intro + "\n\nAnalyst's notes:\n" + "\n".join(notes)
 
-    def write_caption(self, image_jpeg, *, analysis, angle, recent_captions, top_captions, feedback="", more_photos=None, style_brief=""):
+    def write_caption(
+        self,
+        image_jpeg,
+        *,
+        analysis,
+        angle,
+        recent_captions,
+        top_captions,
+        feedback="",
+        more_photos=None,
+        style_brief="",
+        caption_mode=None,
+    ):
+        mode = caption_mode or analysis.get("caption_mode") or "field_note"
         system = self._prompt(
             "caption_writer",
             quote_rule=QUOTE_RULES.get(self.settings.get("quote", "when_fitting"), QUOTE_RULES["when_fitting"]),
             language=self.settings.get("language", "English"),
             playbook=self.playbooks.for_photo(analysis),
             style_brief=style_brief or "Nothing is written on the image today: leave every overlay field empty.",
+            caption_mode=mode,
+            caption_mode_guide=CAPTION_MODE_GUIDES.get(mode, CAPTION_MODE_GUIDES["field_note"]),
         )
         blocks, notes = self._photos_content(image_jpeg, analysis, more_photos)
+        grade_note = ""
+        if analysis.get("color_grade") == "schaller_mono":
+            grade_note = "\nVisual presentation: black-and-white monochrome; do not mention colour names unless metaphorical.\n"
         text = (
-            f"{notes}\n\n"
+            f"{notes}\n"
+            f"{grade_note}\n"
+            f"Caption mode: {mode}\n"
             f"Angle chosen by the planner: {angle or 'your choice'}\n\n"
-            f"Recent captions (do not repeat their openings):\n" + ("\n---\n".join(recent_captions) or "(none yet)") + "\n\n"
+            f"Recent captions (do not repeat their openings or structure):\n" + ("\n---\n".join(recent_captions) or "(none yet)") + "\n\n"
             "Captions that performed best so far:\n" + ("\n---\n".join(top_captions) or "(no results yet)")
         )
         if feedback:
@@ -243,21 +301,28 @@ class AgentWorkflow(AIWorkflow):
             log.info("Hashtag %s (%s): %s", t.tag, t.role, t.reason)
         return [t.tag for t in result.hashtags]
 
-    def review(self, image_jpeg, *, caption, analysis=None, more_photos=None):
+    def review(self, image_jpeg, *, caption, analysis=None, more_photos=None, caption_mode=None):
         analysis = analysis or {}
+        mode = caption_mode or analysis.get("caption_mode") or "field_note"
         blocks, notes = self._photos_content(image_jpeg, analysis, more_photos)
         alt = caption.alt_text
         if more_photos:
             alt = "\n".join(f"Photo {n}: {a or '(none)'}" for n, a in enumerate([caption.alt_text, *caption.more_alt_texts], 1))
         text = (
             f"{notes}\n\n"
+            f"Caption mode: {mode}\n"
             f"Caption:\n{caption.text}\n\nQuote: {caption.quote or '(none)'}"
             f"{' by ' + caption.quote_author if caption.quote_author else ''}\n\n"
             f"Hashtags: {' '.join(caption.hashtags)}\n\nAlt text: {alt}"
         )
         if caption.overlay:
             text += "\n\nText drawn on the image: " + "; ".join(f"{k}: \"{v}\"" for k, v in caption.overlay.items())
-        system = self._prompt("reviewer", playbook=self.playbooks.for_photo(analysis))
+        system = self._prompt(
+            "reviewer",
+            playbook=self.playbooks.for_photo(analysis),
+            caption_mode=mode,
+            caption_mode_guide=CAPTION_MODE_GUIDES.get(mode, CAPTION_MODE_GUIDES["field_note"]),
+        )
         result = self._ask("reviewer", system, [*blocks, Text(text)], ReviewResult)
         failed = [c for c in result.checks if not c.passed]
         # A failed checklist item means revise, even if the model's verdict said approve.

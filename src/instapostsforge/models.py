@@ -65,6 +65,8 @@ class PostResult:
     notes: list[str] = field(default_factory=list)
     more_photos: list[Photo] = field(default_factory=list)  # the other photos of a multi-photo post
     style: str = "single"  # how the post was laid out (styles.py); "single" is the photo as shot
+    color_grade: str = "natural"
+    caption_mode: str = "field_note"
 
     @property
     def photos(self) -> list[Photo]:

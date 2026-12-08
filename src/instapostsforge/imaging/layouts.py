@@ -251,3 +251,33 @@ def closing(line: str, seed: int = 0) -> Image.Image:
         y += lh
     draw.line((W // 2 - 40, y + 30, W // 2 + 40, y + 30), fill=SOFT_INK, width=2)
     return canvas
+
+
+def mat(photo: LayoutPhoto, backdrop=None, seed: int = 0) -> Image.Image:
+    """A clean, text-free 4:5 museum mat framing the photo at its own aspect ratio."""
+    bg = backdrop.image if hasattr(backdrop, "image") else backdrop
+    canvas = bg.copy() if bg is not None else paper(seed)
+    pad = 96
+    inner = contain(photo.image, (W - 2 * pad, H - 2 * pad))
+    x = (W - inner.width) // 2
+    y = (H - inner.height) // 2
+    shadow(canvas, (x, y, x + inner.width, y + inner.height), blur=16, offset=8, strength=70)
+    canvas.paste(inner, (x, y))
+    return canvas
+
+
+def ambient_blur(photo: LayoutPhoto) -> Image.Image:
+    """The sharp photo centred over a softly blurred, darkened copy of itself on a 4:5 canvas."""
+    backdrop = ImageOps.fit(photo.image, (W, H), method=Image.LANCZOS)
+    backdrop = backdrop.filter(ImageFilter.GaussianBlur(radius=32))
+    backdrop = ImageChops.multiply(backdrop, Image.new("RGB", (W, H), (115, 115, 115)))
+    pad = 78
+    inner = contain(photo.image, (W - 2 * pad, H - 2 * pad))
+    x = (W - inner.width) // 2
+    y = (H - inner.height) // 2
+    shadow(backdrop, (x, y, x + inner.width, y + inner.height), blur=22, offset=10, strength=95)
+    hairline = 3
+    border = Image.new("RGB", (inner.width + 2 * hairline, inner.height + 2 * hairline), (240, 238, 234))
+    border.paste(inner, (hairline, hairline))
+    backdrop.paste(border, (x - hairline, y - hairline))
+    return backdrop

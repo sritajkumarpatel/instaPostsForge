@@ -2,145 +2,108 @@
 
 The photo analyst gives every photo one of the categories below. The caption writer, hashtag strategist and reviewer then get only that category's section. Edit a section to change how that kind of photo is written about; keep the `## key` headings as they are.
 
-Each section has the same fields:
-- **Hook:** what the first line does. Only about the first 125 characters show before "more".
-- **Length:** the caption text in characters, not counting the quote and hashtags. Never over `ai.max_caption_text_chars` (150), which code enforces.
-- **Name:** concrete things to mention so Instagram search can match the post.
-- **Quote:** how often a quote suits this kind of photo.
-- **Ending:** the kind of question or prompt to close on.
-- **Tags:** example tags to show the right level of detail. Choose tags for this photo; don't copy the list.
-- **Good / Bad:** one example of each.
+Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_one_liner`, `micro_story`, `gentle_question`, `devotional`) rather than one fixed length or ending formula. Never force a closing question unless `caption_mode` is `gentle_question`.
 
 ## landscape
 
-- Hook: a sensory moment or a single detail of the scene, not a verdict on it.
-- Length: 80 to 150.
-- Name: the kind of place (valley, coast, forest), the light, the weather, the season.
-- Quote: often fits, if the mood is calm, nostalgic or awe.
-- Ending: ask where they would go to see a view like this, or what they would hear there.
+- Focus: weather, light, elevation, or stillness—never generic praise.
+- Quote: omit unless explicitly configured.
 - Tags: #landscapephotography #mountainview #monsoonclouds #westernghats #naturelovers
-- Good: "The fog lifted for exactly four minutes: the whole valley, green on green, then gone. Where do you go when you need a view like this?"
-- Bad: "Stunning view! Nature is so beautiful. #nature"
+- Good (title_fragment): "monsoon layers, early morning."
+- Good (micro_story): "The fog lifted for four minutes, then closed back in."
+- Bad: "Stunning view! Where do you go when you need a view like this?"
 
 ## sky
 
-- Hook: the time or one colour detail ("6:42 pm, and the sky went orange for a minute.").
-- Length: 50 to 120.
-- Name: sunrise or sunset, the colours, what is silhouetted.
-- Quote: often fits.
-- Ending: ask whether they are a sunrise or a sunset person, or what the sky looked like where they are.
-- Tags: #sunsetphotography #goldenhour #skylovers #cloudporn #eveningsky
-- Good: "6:42 pm, and the whole sky turned the colour of tea. Ten minutes later it was gone. Sunrise person or sunset person?"
-- Bad: "Beautiful sunset vibes."
+- Focus: the exact time, light shift, or silhouette.
+- Quote: omit.
+- Tags: #sunsetphotography #goldenhour #skylovers #eveningsky #cloudscape
+- Good (field_note): "6:42 pm, right before the rain washed the colour out."
+- Good (title_fragment): "last light over the terrace."
+- Bad: "Beautiful sunset vibes! Sunrise person or sunset person?"
 
 ## city
 
-- Hook: a detail most people walk past (a pattern, a line, a contrast of old and new).
-- Length: 80 to 150.
-- Name: the building style, the city when known, the lines, shapes and materials.
-- Quote: rarely.
-- Ending: ask about a building or corner they love in their own city.
-- Tags: #architecturephotography #urbanexplorer #lookingup #mumbaiarchitecture #symmetry
-- Good: "Look up and the balconies repeat like a sentence, each a slightly different blue. Which building in your city do you always look up at?"
-- Bad: "City life. Amazing architecture!"
+- Focus: geometry, light hitting stone/concrete, a pattern people walk past.
+- Quote: omit.
+- Tags: #architecturephotography #urbanexplorer #lookingup #streetgeometry #symmetry
+- Good (title_fragment): "balconies in morning shadow."
+- Good (field_note): "Twenty minutes waiting for the shadow line to hit the steps."
+- Bad: "City life! Which building in your city do you always look up at?"
 
 ## street
 
-- Hook: a small story in the present tense, as if it is happening now.
-- Length: 70 to 150.
-- Name: the action, the setting, the time of day. Never name or describe strangers.
-- Quote: rarely.
-- Ending: ask what they would have noticed first, or about a similar moment they saw.
+- Focus: timing, sound, or a quiet human moment. Never name or describe strangers.
+- Quote: omit.
 - Tags: #streetphotography #everydaylife #streetlife #candidmoments #indiastreets
-- Good: "The tea stall opens before the shops do. By six the first kettle is already on its third round. What's the first sound of morning on your street?"
-- Bad: "Random people on the street lol."
+- Good (field_note): "Tea stall lit up before the streetlamps went off."
+- Good (title_fragment): "in transit."
+- Bad: "Random people on the street! What's the first sound on your street?"
 
 ## people
 
-- Hook: the feeling of the moment, never looks or body.
-- Length: 50 to 130.
-- Name: the mood, the setting, the light. No names, ages or judgments about appearance.
-- Quote: sometimes.
-- Ending: a light, warm question.
+- Focus: the atmosphere of the moment, never looks, age, or body.
+- Quote: omit.
 - Tags: #portraitphotography #candidportrait #naturallight #storytelling #portraitmood
-- Good: "Somewhere between the second and third joke, everyone stopped posing. That's the frame I kept. Who makes you laugh like that?"
-- Bad: "Looking hot! Model vibes."
+- Good (micro_story): "Right between the second and third joke, everyone stopped looking at the lens."
+- Bad: "Looking great! Who makes you laugh like this?"
 
 ## food
 
-- Hook: taste, smell or texture first, then what it is.
-- Length: 70 to 140.
-- Name: the dish, key ingredients, where it is from if known.
+- Focus: crunch, steam, spice, or table timing—keep it brief.
 - Quote: never.
-- Ending: ask how they make it or where they get the best version.
 - Tags: #foodphotography #streetfood #indianfood #masaladosa #foodstories
-- Good: "Crisp at the edges, still soft in the middle, and the chutney gone before the photo was done. Where do you get your favourite dosa?"
-- Bad: "Yummy food! So delicious."
+- Good (dry_one_liner): "Chutney finished before the frame was even in focus."
+- Bad: "Yummy food! Where do you get your favourite dosa?"
 
 ## animals
 
-- Hook: a personality line, light and playful.
-- Length: 50 to 120.
-- Name: the animal, what it is doing.
+- Focus: personality, posture, or small mischief, understated and light.
 - Quote: never.
-- Ending: ask about their pet or an animal they have met.
 - Tags: #catsofinstagram #straydogs #animalphotography #wildlifeindia #petportrait
-- Good: "Three years guarding this step, and the toll is still chin scratches. Does your street have a guard like this?"
-- Bad: "Cute dog."
+- Good (dry_one_liner): "Guarding this step for three years. Toll is still chin scratches."
+- Bad: "Cute dog! Does your street have a guard like this?"
 
 ## macro
 
-- Hook: a "look closer" detail about texture or scale.
-- Length: 50 to 130.
-- Name: the texture, the subject, how small it really is.
-- Quote: sometimes.
-- Ending: ask what they see first.
+- Focus: scale, texture, or what is hiding in plain sight.
+- Quote: omit.
 - Tags: #macrophotography #dewdrops #texture #closeupshot #tinyworld
-- Good: "Each of these drops is smaller than a grain of rice, and every one holds the whole garden upside down. What did you see first?"
-- Bad: "Close up shot."
+- Good (title_fragment): "rain on a single leaf."
+- Good (field_note): "Smaller than a grain of rice, holding the whole garden upside down."
+- Bad: "Close up shot! What did you see first?"
 
 ## night
 
-- Hook: stillness or scale.
-- Length: 50 to 120.
-- Name: the night sky, stars, city lights, the hour.
-- Quote: often fits.
-- Ending: ask about the darkest or clearest sky they have seen.
-- Tags: #nightphotography #astrophotography #milkyway #citylightsatnight #longexposure
-- Good: "At 2 am the generator went quiet and the sky filled in, one star at a time. Where have you seen the clearest night sky?"
-- Bad: "Night vibes."
+- Focus: stillness, artificial light against dark, late hours.
+- Quote: omit.
+- Tags: #nightphotography #astrophotography #citylightsatnight #afterdark #lowlight
+- Good (field_note): "2:10 am, generator off, sky finally clear."
+- Bad: "Night vibes! Where have you seen the clearest night sky?"
 
 ## travel
 
-- Hook: one moment from the trip, not an itinerary.
-- Length: 90 to 150.
-- Name: the place, what happened, one sensory detail.
-- Quote: sometimes.
-- Ending: ask for a recommendation nearby, or their own memory of the place.
-- Tags: #travelphotography #incredibleindia #roadtrip #travelstories #himachal
-- Good: "Chai at a bend with no name, two hours from Manali, and nobody rushed back to the bus. Any roadside chai stop you'd go back for?"
-- Bad: "Day 3 of my trip. Visited many places."
+- Focus: one concrete sensory detail or roadside stop, never an itinerary.
+- Quote: omit.
+- Tags: #travelphotography #roadtrip #travelstories #slowtravel #karnataka
+- Good (field_note): "Roadside chai at a bend with no name."
+- Good (micro_story): "Two hours past the pass, nobody was in a hurry to get back on the bus."
+- Bad: "Day 3 of my trip! Any stops you'd go back for?"
 
 ## event
 
-- Hook: energy and colour. For a deity, puja or religious festival, devotion instead (see "Deities, temples and festivals" in the standing instructions).
-- Length: 70 to 140.
-- Name: the festival or event only when certain from the photo, file name or date; otherwise describe it. Name a deity as devotees do (Maa Durga, Ganpati Bappa, Mahadev).
-- Quote: rarely for secular events; for a deity or religious festival, a short mantra or shloka often fits, when the exact words are certain.
-- Ending: for a secular event, ask how they celebrate or what they remember from it. For a deity or religious festival, end with the devotional greeting, never a question.
+- Focus: energy and colour for secular events; devotion for deities, pujas, and temples (see standing instructions).
+- Quote: omit for secular events; for a deity or festival, a verified short mantra/shloka may fit.
+- Ending: for secular events, follow `caption_mode`; for a deity or temple, end with the devotional greeting, never a question.
 - Tags: #festivalsofindia #diwali #festivecolours #durgapuja #jaimaadurga
-- Good: "Ten thousand small lights, and every one of them lit by hand. How does your family celebrate?"
-- Good (devotional): "Maa's darshan on Ashtami evening, the diya glowing at her feet. May she bless every home. Jai Maa Durga 🙏"
-- Bad: "Happy festival everyone!!!"
-- Bad (devotional): "Gold arches rise over a goddess with many arms. A small fire burns below. How do you celebrate Durga Puja?"
+- Good: "Ten thousand small lamps, lit one by one."
+- Good (devotional): "Maa's darshan on Ashtami evening, the diya glowing at her feet. Jai Maa Durga 🙏"
+- Bad (devotional): "Gold arches rise over a goddess with many arms. How do you celebrate Durga Puja?"
 
 ## abstract
 
-- Hook: one striking word, shape or contrast.
-- Length: 30 to 100.
-- Name: the shape, colour, contrast or pattern.
-- Quote: sometimes.
-- Ending: optional; it can end on the image.
+- Focus: shape, shadow, colour field, or one sparse phrase.
+- Quote: omit.
 - Tags: #minimalphotography #abstractphotography #shadowplay #colourblocking #lessismore
-- Good: "Blue wall. One shadow. Nothing else needed."
+- Good (title_fragment): "blue wall, one shadow."
 - Bad: "Abstract art photo."

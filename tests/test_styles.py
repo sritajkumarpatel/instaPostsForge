@@ -73,7 +73,7 @@ def test_any_follows_the_planners_pick_when_it_fits():
     assert choose_style(request, photo_count=4, cover={}, today=DAY, suggested="grid") == ("grid", None)
     assert choose_style(request, photo_count=4, cover={}, today=DAY, suggested="contact_sheet") == ("contact_sheet", None)
     # A pick that can't be drawn, or isn't allowed, is replaced by one that suits the photos.
-    single = {"palette", "details", "film", "notes"}
+    single = {"palette", "details", "film", "notes", "mat", "ambient_blur"}
     assert choose_style(request, photo_count=1, cover={"shape": 1.2}, today=DAY, suggested="panorama")[0] in single
     assert choose_style(request, photo_count=1, cover={}, today=DAY, suggested="single")[0] != "single"
     assert choose_style(request, photo_count=1, cover={}, today=DAY, suggested="grid")[0] in single
@@ -284,7 +284,7 @@ def test_by_default_the_planner_chooses_the_style(tmp_path):
     c = components(tmp_path, {"a.jpg": photo_jpeg(1)}, ai)
     result = pipeline.run(make_profile(), c, publish=True, today=DAY)
     options = ai.calls["plan"][0]["style_options"]
-    assert set(options) == {"palette", "details", "film", "panorama", "notes", "grid", "story", "contact_sheet", "seamless", "sequence"}
+    assert set(options) == {"palette", "details", "film", "mat", "ambient_blur", "panorama", "notes", "grid", "story", "contact_sheet", "seamless", "sequence"}
     assert result.style == "film" and "strip of film" in ai.calls["caption"][0]["style_brief"]
     assert ProfileState("test", tmp_path / "state").history()[0]["style"] == "film"
 
@@ -309,3 +309,21 @@ def test_planner_is_shown_the_styles_and_its_pick_is_checked():
     items = wf.plan([{"photo_id": "a"}, {"photo_id": "b"}], [], today=DAY, horizon=2, style_options=options)
     assert [i.style for i in items] == ["palette", None]  # a name outside the options is dropped
     assert json.loads(msgs.calls[0]["parts"][0].text)["post_styles"] == options
+
+
+def test_mat_and_ambient_blur_render_four_by_five(tmp_path, monkeypatch):
+    for style_name in ("mat", "ambient_blur"):
+        monkeypatch.setenv("POST_STYLE", style_name)
+        c = components(tmp_path / style_name, {"a.jpg": photo_jpeg(1, 1200, 800)}, FakeAI())
+        result = pipeline.run(make_profile(), c, publish=True, today=DAY)
+        assert result.style == style_name
+        posted = next(iter(c.host.uploaded.values()))
+        assert size_of(posted) == (1080, 1350)
+
+
+def test_style_window_avoids_four_recent_styles():
+    request = StyleRequest("any")
+    recent = ["mat", "palette", "details", "film"]
+    for day in range(1, 15):
+        chosen, _ = choose_style(request, photo_count=1, cover={"mood": "calm", "category": "landscape"}, today=date(2026, 11, day), recent_styles=recent)
+        assert chosen not in recent

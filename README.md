@@ -71,14 +71,14 @@ flowchart LR
 | # | Step | Who | What happens |
 | --- | --- | --- | --- |
 | 1 | Fetch results | code | Reads reach, likes, comments, saves and shares for posts from the last 30 days. |
-| 2 | Photo analyst | AI | Looks at each new photo in the folder once and notes its subject, setting, mood, colours, style, quality (1 to 10) and themes. The notes are saved in `state/<profile>/catalog.json`. |
-| 3 | Planner | AI | Picks today's photo from the unposted ones, or a set of 2 to 5 when they are stronger together (see [Multi-photo posts](#multi-photo-posts)). It balances strong photos with variety, and leans toward what has performed well. It also chooses the angle for the caption. |
-| 4 | Prepare image | code | Converts the photo to JPEG at its own aspect ratio, 1080 pixels wide (Instagram's feed width), quality 95 with full colour detail and the photo's colour profile. A photo just outside 4:5 to 1.91:1, like a 3:4 phone portrait, loses a thin strip to fit (`image.max_crop`, 10%), taken from where the analyst says the main subject isn't; only one further outside gets a border. |
-| 5 | Caption writer | AI | Writes a short, crisp caption (at most 150 characters of text): a hook, a line in the photo's tone and a closing question, plus a quote when one fits and alt text, in English. A quote's author is kept only when the model is certain of it. A longer draft goes back to the writer once to shorten; code trims whatever is still too long. |
+| 2 | Photo analyst | AI | Looks at each new photo in the folder once and notes its subject, setting, mood, `shot_style`, colours, quality (1 to 10) and themes. The notes are saved in `state/<profile>/catalog.json`. |
+| 3 | Planner | AI | Picks today's photo from the unposted ones, or a set of 2 to 5 when they are stronger together (see [Multi-photo posts](#multi-photo-posts)). It balances strong photos with variety, and picks the post style, `color_grade`, `caption_mode` and caption angle. |
+| 4 | Prepare image | code | Converts the photo to JPEG at 1080 pixels wide, quality 95 with 4:4:4 chroma and optional film-inspired `image.color_grading` (converted to sRGB before grading). A photo just outside 4:5 to 1.91:1, like a 3:4 phone portrait, loses a thin strip to fit (`image.max_crop`, 10%), taken from where the analyst says the main subject isn't; only one further outside gets a border. |
+| 5 | Caption writer | AI | Writes a short, natural caption (at most 150 characters of text) using the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_one_liner`, `micro_story`, rare `gentle_question`, or `devotional`), plus alt text in English. Longer drafts go back once to shorten; code trims whatever is still too long. |
 | 6 | Hashtag strategist | AI | Picks 3 to 5 specific tags (subject, place, niche). It rotates them so the same set isn't reused, and favours tags that brought reach. |
-| 7 | Reviewer | AI | Checks the caption and tags against the photo and Instagram's rules. It can send them back up to twice with feedback, but after the first round only its first concerns and serious problems count, so it can't keep moving the goalposts. Only the part it faulted is redone: tag feedback keeps the caption, caption feedback keeps the tags. Length isn't its call: code has already counted it, so a length complaint alone never stops a post. |
+| 7 | Reviewer | AI | Checks the caption and tags against the photo, the `caption_mode` and Instagram's rules. It can send them back up to twice with feedback, but after the first round only its first concerns and serious problems count, so it can't keep moving the goalposts. Only the part it faulted is redone: tag feedback keeps the caption, caption feedback keeps the tags. Length isn't its call: code has already counted it, so a length complaint alone never stops a post. |
 | 8 | Publish | code | Stages the JPEG (or JPEGs) on this repo's `media` branch, posts through the official Instagram API, then deletes the staged files. |
-| 9 | Record | code | Saves the post under a hash of each photo's file ID (Drive file ID or R2 object key) in `state/<profile>/posts.json`, so none of its photos is ever picked again. |
+| 9 | Record | code | Saves the post under a hash of each photo's file ID (Drive file ID or R2 object key) in `state/<profile>/posts.json` along with its `style`, `look`, `color_grade`, `caption_mode`, and visual `meta`, so neither the photo nor its exact look repeats back-to-back. |
 
 Every AI step has a safe fallback. If the planner fails or names a photo that doesn't exist, a random unposted photo is used. If the reviewer still rejects the post after two revisions, nothing is posted that day and the run fails visibly. Hashtags that break a rule (too few, generic, more than 5) are sent back automatically.
 
@@ -292,6 +292,7 @@ forge post -p main               # post today's photo (needs GITHUB_TOKEN in .en
 forge refresh-token -p main      # extend the Instagram token by 60 days
 forge usage -p main              # AI tokens and estimated cost this month
 forge reset -p main              # forget posts, insights, usage and photo analyses (--keep-catalog keeps analyses)
+forge style-preview photo.jpg -p main       # render all 7 colour grades on one local photo into drafts/style-preview/
 forge cutout -p main --photo IMG_1234.jpg   # try the pop-out poster's subject cut-out on one photo (needs .[cutout]); --file for a local image
 ```
 
@@ -328,7 +329,8 @@ The run name shows the mode, for example "Daily post: preview". A preview's summ
 | Caption length | `ai.max_caption_text_chars` (150), plus the per-category ranges in `config/playbooks/categories.md` |
 | How much of a 3:4 portrait may be trimmed to fit 4:5 | `image.max_crop` (0.1) |
 | Multi-photo posts | `selection.multi_photo` in `config/profiles.yaml`, or `MULTI_PHOTO` (a repository variable or secret) |
-| Post style (palette, details, film, panorama, notes, popout, grid, story, contact sheet, seamless, sequence) and today's mood or genre | `selection.style` in `config/profiles.yaml`, the Run workflow's choices, or `POST_STYLE` (a repository variable) |
+| Post style (palette, details, film, mat, ambient_blur, panorama, notes, popout, grid, story, contact sheet, seamless, sequence) and today's mood or genre | `selection.style` in `config/profiles.yaml`, the Run workflow's choices, or `POST_STYLE` (a repository variable) |
+| Colour grading presets and intensity | `image.color_grading` in `config/profiles.yaml` |
 | Words that must never appear | `config/blocked-terms.txt` |
 | Upload size and quality | `image.max_width` (1080) and `image.jpeg_quality` (95) |
 | Which model each agent uses, its effort and token limit | `ai.model`, `ai.effort`, `ai.max_tokens` and `ai.agents.<agent>` in `config/profiles.yaml` |
@@ -344,10 +346,10 @@ Some rules are enforced in code, whatever the AI says:
 - Photos where a child is visible are skipped unless `selection.allow_children: true`.
 - A near-identical copy of a photo posted in the last 30 days is held back.
 - Photos scoring below 4 for quality are used only when nothing better is left.
-- No main subject (moon, dog, sunset...) within 3 days even under another category, and at most 2 posts with the same mood in 7 days. If nothing else is left, the repeat goes ahead. Categories (macro, animals...) may repeat on the next day when the subject differs; set `ai.planning.no_repeat_category: true` to forbid that.
+- No main subject (moon, dog, sunset...) within 3 days even under another category, and at most 2 posts with the same mood in 7 days. If nothing else is left, the repeat goes ahead. `ai.planning.no_repeat_category: true` and `ai.planning.no_repeat_shot_style: true` keep consecutive posts in different categories and compositions (`shot_style`).
 - No quote on food or animal posts, and never a house number, street address or number plate in the text.
 - Deities, temples, pujas and religious festivals are written about with reverence: the deity is named as devotees do (Maa Durga, Ganpati Bappa, Mahadev), a mantra may be the quote, and the caption ends with the devotional greeting ("Jai Maa Durga 🙏") instead of a question. See "Deities, temples and festivals" in `config/ai-instructions.md`.
-- Captions are short: at most `ai.max_caption_text_chars` (150) characters of text. Code drops body sentences from a longer one, keeping the hook and the closing question, so a long draft never costs the day.
+- Captions are short and varied: at most `ai.max_caption_text_chars` (150) characters of text, rotating through `caption_mode` voices (`title_fragment`, `field_note`, `dry_one_liner`, `micro_story`, rare `gentle_question`, `devotional`) so posts don't repeat the same formula or closing question. Code drops body sentences from a longer draft, so a long draft never costs the day.
 - If any item on the reviewer's 8-point checklist fails, the post is revised, even if the reviewer said approve.
 
 The agents are `analyst`, `planner`, `caption_writer`, `hashtags` and `reviewer`. [CLAUDE.md](CLAUDE.md) explains the architecture and the rules to keep for anyone (including Claude) working on the code.
@@ -371,11 +373,13 @@ Every post is laid out in a designed style, drawn by code from templates with a 
 
 | Style | What it looks like | Photos |
 | --- | --- | --- |
-| `any` (default) | The planner picks one of `any_styles` (palette, details, film, panorama, notes, popout, grid, story, contact_sheet, seamless, sequence) for each post from the photos' notes. Code turns its pick down when the last post used the same style, and its own pick avoids the last two posts' styles. If a pick can't be drawn, code picks one that suits the photos' mood | any |
+| `any` (default) | The planner picks one of `any_styles` (palette, details, film, mat, ambient_blur, panorama, notes, popout, grid, story, contact_sheet, seamless, sequence) for each post from the photos' notes. Code turns its pick down when either of the last 2 posts used the same style, and its own pick avoids up to the last 4 posts' styles. If a pick can't be drawn, code picks one that suits the photos' mood | any |
 | `single` | The photo as shot (or a multi-photo post, as above), only when chosen | 1, or a set |
 | `palette` | The photo, then a card with the colours it is made of, named and given hex codes by code (inspired by @colorpalette.cinema) | 1 |
 | `details` | The photo, then close crops on two or three things in it, each with a small map of where it sits and a short handwritten label (the zoom-in carousel) | 1 |
 | `film` | The photo on a strip of film with a frame number and a short title | 1 |
+| `mat` | Clean, text-free 4:5 museum gallery mat framing the photo at its own aspect ratio (paper, linen, slate or navy tone chosen by mood/category) | 1 |
+| `ambient_blur` | The sharp photo centred over a softly blurred, darkened copy of itself on a 4:5 canvas, with no text | 1 |
 | `panorama` | A wide photo (3:2 or wider) cut into 2 or 3 slides that join up as you swipe | 1 |
 | `notes` | One image: the photo with a hand-drawn layer on top: notes with arrows, a pen ring or rays, gulls, a handwritten aside, doodles, a star map, a film date stamp, viewfinder marks, rule-of-thirds lines, a tape label or a magazine cover | 1 |
 | `popout` | An editorial poster on light paper: the photo shows through a window and its main subject (a person, vehicle, animal or object) steps out of the window onto the page, with a soft shadow and, when it steps down, a faded patch of its own ground. A large serif title with a small label above it, a widely spaced line under it and up to four words along the foot. Needs `pip install ".[cutout]"` | 1 |
@@ -387,7 +391,9 @@ Every post is laid out in a designed style, drawn by code from templates with a 
 
 The poster, gallery frame and the postcard, ticket, magazine and festive frames were retired in November 2026 because they were variations of one look and made the profile grid repetitive. A config or run that still names `poster` or `gallery` falls back to `any`.
 
-**Looks.** On top of the style, code picks a look by plain rules, with no AI call: the paper behind a pop-out, instant prints for a grid of two to four, or the marks for a notes post. The photo's mood and category choose the candidates, the date picks one, and the last post's look is skipped. Narrow them with `selection.style.looks`.
+**Looks.** On top of the style, code picks a look by plain rules, with no AI call: the paper behind a pop-out or mat, instant prints for a grid of two to four, or the marks for a notes post. The photo's mood and category choose the candidates, the date picks one, and the last 3 looks are avoided when others exist. Narrow them with `selection.style.looks`.
+
+**Colour grading & caption modes.** Under `image.color_grading`, posts get subtle pure-Pillow 3D-LUT grading (`natural`, `classic_chrome`, `portra_warm`, `tucker_matte`, `whitehead_night`, `kodak_gold`, `schaller_mono`) converted to sRGB first, with `food`, `event`, `macro` and devotional shots protected from monochrome, `popout` kept unedited (`natural`), and graded previews shown to the caption writer and reviewer. Captions rotate through `caption_mode` voices (`title_fragment`, `field_note`, `dry_one_liner`, `micro_story`, rare `gentle_question`, `devotional`), and every post logs its `style`, `look`, `color_grade`, `caption_mode`, and `meta` in `state/<profile>/posts.json` so consecutive posts stay varied. Try all 7 grades locally with `forge style-preview <image_path> -p main`.
 
 - **Choosing:** leave `selection.style.name` at `any`, or set it in `config/profiles.yaml`, or choose **style**, **mood** and **category** when you start the Run workflow by hand. The repository variable `POST_STYLE` sets the style for scheduled runs. Locally: `forge preview -p main --style palette --mood nostalgic`.
 - **Mood and category** narrow today's photos to those the analyst gave that mood or category. If none match, the planner chooses from all photos and the run says so.
@@ -505,7 +511,7 @@ src/instapostsforge/
   prompts/                  one prompt file per agent
   captions/                 Instagram's caption and hashtag rules
   sources/                  where photos come from (google_drive, r2, local_folder)
-  imaging/                  JPEG conversion and aspect-ratio handling; layouts.py and carousels.py draw the post styles
+  imaging/                  JPEG conversion, aspect-ratio handling, colour grading (grading.py), and layout/carousel drawing (layouts.py, carousels.py, frames.py)
   styles.py                 which style a post is drawn in, and what the caption writer is told about it
   hosting/                  temporary public link for Instagram (GitHub media branch)
   publishers/               Instagram API: publish, insights, token refresh

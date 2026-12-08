@@ -304,3 +304,41 @@ def test_strict_mode_skips_on_any_concern(tmp_path, photos):
     profile = make_profile(ai={"hashtags": {"min": 3, "max": 5}, "review": True, "max_revisions": 1, "on_review_reject": "skip"})
     with pytest.raises(pipeline.ReviewRejected):
         preview(tmp_path, photos, ai, profile)
+
+
+def test_shot_style_grades_and_caption_modes_rotate_without_repeats(tmp_path, distinct_jpeg):
+    files = {f"p{i}.jpg": distinct_jpeg(i, width=1200, height=900) for i in range(4)}
+    analyses = {
+        "p0.jpg": {"category": "city", "mood": "calm", "shot_style": "architecture_geometry", "main_subject": "arch"},
+        "p1.jpg": {"category": "street", "mood": "energetic", "shot_style": "architecture_geometry", "main_subject": "lane"},
+        "p2.jpg": {"category": "landscape", "mood": "joyful", "shot_style": "wide_vista", "main_subject": "hill"},
+        "p3.jpg": {"category": "animals", "mood": "playful", "shot_style": "portrait_subject", "main_subject": "dog"},
+    }
+    profile = make_profile(
+        ai={"hashtags": {"min": 3, "max": 5}, "review": True, "max_revisions": 1, "planning": {"no_repeat_category": True, "no_repeat_shot_style": True}},
+        image={"min_ratio": 0.8, "max_ratio": 1.91, "color_grading": {"enabled": True, "intensity": 0.65}},
+    )
+    results = []
+    for day in range(1, 5):
+        ai = FakeAI(plan_order=[f"p{i}.jpg" for i in range(4)], analyses=analyses)
+        results.append(pipeline.run(profile, components(tmp_path, files, ai), publish=True, today=date(2026, 11, day)))
+
+    assert results[0].photo.id == "p0.jpg"
+    assert results[1].photo.id == "p2.jpg"  # p1 repeated p0's shot_style, so p2 moved ahead
+    for prev, curr in zip(results, results[1:]):
+        assert prev.color_grade != curr.color_grade
+        assert prev.caption_mode != curr.caption_mode
+
+
+def test_devotional_and_food_rules_protect_colors_and_mode():
+    from instapostsforge.imaging import resolve_caption_mode, resolve_color_grade
+
+    grade = resolve_color_grade(
+        {"category": "food", "mood": "joyful"},
+        [],
+        photo_id="dosa.jpg",
+        planned_grade="schaller_mono",
+        grading_cfg={"enabled": True},
+    )
+    assert grade != "schaller_mono"
+    assert resolve_caption_mode({"category": "event", "is_devotional": True}, [], photo_id="durga.jpg", planned_mode="dry_one_liner") == "devotional"

@@ -73,22 +73,29 @@ class ProfileState:
         return [s for k in keys if (s := self.catalog.get(k, {}).get("analysis", {}).get("main_subject"))]
 
     def history(self, limit: int = 30) -> list[dict]:
-        """Recent posts, newest first, joined with their analysis and results."""
+        """Recent posts, newest first, joined with their analysis, logged visual traits, and results."""
         entries = sorted(self.posts.items(), key=lambda kv: kv[1].get("posted_at", ""), reverse=True)[:limit]
         out = []
         for key, post in entries:
             analysis = self.catalog.get(key, {}).get("analysis", {})
+            meta = post.get("meta") or {}
             out.append(
                 {
                     "posted_at": post.get("posted_at"),
-                    "category": analysis.get("category"),
-                    "mood": analysis.get("mood"),
+                    "category": meta.get("category") or analysis.get("category"),
+                    "mood": meta.get("mood") or analysis.get("mood"),
+                    "shot_style": meta.get("shot_style") or analysis.get("shot_style"),
+                    "orientation": meta.get("orientation") or analysis.get("orientation"),
+                    "colors": meta.get("colors") or analysis.get("colors"),
+                    "time_of_day": meta.get("time_of_day") or analysis.get("time_of_day"),
                     "subject": analysis.get("subject"),
                     "main_subject": analysis.get("main_subject"),
                     "all_subjects": self._subjects(key, post),
                     "photo_count": 1 + len(post.get("more_photos", [])),
                     "style": post.get("style", "single"),
                     "look": post.get("look"),
+                    "color_grade": post.get("color_grade"),
+                    "caption_mode": post.get("caption_mode"),
                     "hashtags": post.get("hashtags", []),
                     "results": self.insights.get(post.get("media_id", ""), {}).get("metrics"),
                 }
@@ -138,8 +145,11 @@ class ProfileState:
         more_photo_ids: list[str] | None = None,
         style: str | None = None,
         look: str | None = None,
+        color_grade: str | None = None,
+        caption_mode: str | None = None,
+        meta: dict | None = None,
     ) -> None:
-        entry = {
+        entry: dict = {
             "name": photo_name,
             "media_id": media_id,
             "caption": caption,
@@ -153,6 +163,13 @@ class ProfileState:
             entry["style"] = style
         if look:
             entry["look"] = look
+        if color_grade:
+            entry["color_grade"] = color_grade
+        if caption_mode:
+            entry["caption_mode"] = caption_mode
+        clean_meta = {k: v for k, v in (meta or {}).items() if v not in (None, "", [])}
+        if clean_meta:
+            entry["meta"] = clean_meta
         self.posts[photo_key(photo_id)] = entry
         self._save("posts.json", self.posts)
 

@@ -117,6 +117,28 @@ def test_publish_records_post_and_cleans_up(tmp_path, ten_photos):
     saved = ProfileState("test", tmp_path / "state").posts[photo_key(result.photo.id)]
     assert saved["hashtags"] == ["#streetphotography", "#rain", "#citylights"]
     assert saved["plan_reason"] == f"because {result.photo.id}"
+    assert saved["color_grade"] == "natural"
+    assert saved["caption_mode"]
+    assert saved["meta"]["shot_style"] == "street_candid"
+    hist = ProfileState("test", tmp_path / "state").history()[0]
+    assert hist["color_grade"] == "natural" and hist["caption_mode"] == saved["caption_mode"]
+    assert hist["shot_style"] == "street_candid"
+
+
+def test_caption_writer_receives_monochrome_preview_when_schaller_mono(tmp_path, distinct_jpeg):
+    import io
+    from PIL import Image
+
+    files = {"p0.jpg": distinct_jpeg(1, width=1000, height=800)}
+    profile = make_profile(
+        image={"min_ratio": 0.8, "max_ratio": 1.91, "color_grading": {"enabled": True, "presets": ["schaller_mono"]}}
+    )
+    ai = FakeAI()
+    result = pipeline.run(profile, components(tmp_path, files, ai), publish=True)
+    assert result.color_grade == "schaller_mono"
+    seen_img = Image.open(io.BytesIO(ai.calls["caption"][0]["image_jpeg"]))
+    r, g, b = seen_img.getpixel((seen_img.width // 2, seen_img.height // 2))
+    assert abs(r - g) <= 3 and abs(g - b) <= 3
 
 
 def test_insights_feed_back_into_planner_and_hashtags(tmp_path, ten_photos):

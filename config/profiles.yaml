@@ -49,9 +49,10 @@ defaults:
       location: ""            # e.g. "Bengaluru, India" (helps with seasons and festivals)
       voice: ""               # e.g. "warm, observant, a little dry humour"
       avoid: ""               # e.g. "food puns, the word 'wanderlust'"
-      ending_style: ""        # e.g. "a question about the reader's own city"
+      ending_style: ""        # e.g. "usually a plain observation or place/time fragment; rarely a question"
     planning:
-      no_repeat_category: false       # true: never the same category (macro, animals...) as the last post or yesterday's
+      no_repeat_category: true        # true: never the same category (macro, animals...) as the last post or yesterday's
+      no_repeat_shot_style: true      # true: vary visual composition style between consecutive posts
       no_repeat_subject_days: 3       # a main subject (moon, dog...) waits this many days before it comes back
       max_same_mood_per_7_days: 2
     # USD per million tokens, used only to estimate cost in the usage log. cache_read and
@@ -120,7 +121,7 @@ defaults:
     # repository variables) override name, mood and category for a run.
     style:
       name: any
-      any_styles: [palette, details, film, panorama, notes, popout, grid, story, contact_sheet, seamless, sequence]   # what "any" chooses from; add single to allow plain posts too
+      any_styles: [palette, details, film, mat, ambient_blur, panorama, notes, popout, grid, story, contact_sheet, seamless, sequence]   # what "any" chooses from; add single to allow plain posts too
       mood: ""                # only photos of this mood today: calm, joyful, energetic, nostalgic, dramatic, romantic, playful, awe
       category: ""            # only photos of this category (genre) today: landscape, street, food, animals, macro, ...
       # The look on top of the style, chosen by code from the photo's mood and category (no AI call),
@@ -151,6 +152,10 @@ defaults:
     jpeg_quality: 95          # saved with full colour detail (4:4:4) and the photo's colour profile
     max_crop: 0.1             # a 3:4 portrait loses a thin strip (6%), placed away from the main subject, to reach 4:5 instead of getting side borders
     pad_color: auto           # border colour, only for photos that would lose more than max_crop: auto or a hex like "#ffffff"
+    color_grading:
+      enabled: true
+      intensity: 0.65         # 0.0 (none) to 1.0 (full preset)
+      presets: [natural, classic_chrome, portra_warm, tucker_matte, whitehead_night, kodak_gold, schaller_mono]
   # Where photos come from: google_drive or r2, per profile below. The PHOTO_SOURCE environment
   # variable (a repository variable in GitHub Actions) overrides source.type. Each source keeps its
   # own photos, so switching is a fresh start. The R2 account and keys can be shared by profiles.
@@ -204,8 +209,8 @@ profiles:
           "wanderlust", "vibes", "nature is healing", stacked superlatives, and
           technical camera jargon in the caption itself
         ending_style: >-
-          A short question about the reader's own spots, pets or memories in
-          Bengaluru or Karnataka
+          Usually a plain observation or short place/time fragment; ask a light question
+          about Bengaluru or Karnataka only when caption_mode is gentle_question
       # ✏️ YOURS TO EDIT. Specific to the original author's camera watermark. Delete this
       # entry, or replace it with notes about your own photos.
       extra_instructions: >-

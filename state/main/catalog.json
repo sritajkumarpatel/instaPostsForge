@@ -109,6 +109,74 @@
     "fingerprint": "6c33706c203b4c16",
     "name": "IMG20261108122012.jpg"
   },
+  "h:111c8a6bcf1a043286d23a7dc1382b39": {
+    "analysed_at": "2026-12-08T17:29:23+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "succulent leaves",
+          "x": 0.5,
+          "y": 0.35
+        },
+        {
+          "is_person": false,
+          "name": "gold fern pot",
+          "x": 0.5,
+          "y": 0.75
+        },
+        {
+          "is_person": false,
+          "name": "sun shadow",
+          "x": 0.15,
+          "y": 0.6
+        }
+      ],
+      "category": "macro",
+      "colors": [
+        "grey-blue",
+        "terracotta",
+        "black",
+        "gold",
+        "beige"
+      ],
+      "description": "A pale blue-grey succulent with fleshy, spoon-shaped leaves grows from a dark pot decorated with gold fern leaves. Hard afternoon sun throws sharp shadows across the tiled floor and a metal stand behind it.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "succulent",
+      "mood": "calm",
+      "orientation": "portrait",
+      "place_name": null,
+      "quality_score": 7,
+      "season": null,
+      "setting": "sunny balcony or terrace",
+      "shape": 0.751,
+      "shot_style": "close_up_macro",
+      "shows_private_home": false,
+      "subject": "pale succulent in a black pot",
+      "subject_bottom": 0.95,
+      "subject_left": 0.06,
+      "subject_right": 0.93,
+      "subject_top": 0.1,
+      "taken_at": "Tuesday 08 December 2026, 14:07",
+      "themes": [
+        "succulents",
+        "houseplants",
+        "plant lovers",
+        "Bengaluru balconies",
+        "mobile photography"
+      ],
+      "time_of_day": "afternoon"
+    },
+    "fingerprint": "27abdea8a4d464b1",
+    "name": "IMG20261208140713.jpg"
+  },
   "h:112b0cfbe2b682831612c8cd5e588aa7": {
     "analysed_at": "2026-10-26T19:26:53+00:00",
     "analysis": {
@@ -602,6 +670,74 @@
     "fingerprint": "0f0f0f2f1f191913",
     "name": "IMG20260926210511.jpg"
   },
+  "h:221a5f14a9b6f9eaed968c22d93b1d09": {
+    "analysed_at": "2026-12-08T17:29:45+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "passenger boat",
+          "x": 0.55,
+          "y": 0.6
+        },
+        {
+          "is_person": false,
+          "name": "empty wooden boat",
+          "x": 0.35,
+          "y": 0.73
+        },
+        {
+          "is_person": false,
+          "name": "green islet",
+          "x": 0.1,
+          "y": 0.3
+        }
+      ],
+      "category": "travel",
+      "colors": [
+        "grey",
+        "green",
+        "cream",
+        "red",
+        "brown"
+      ],
+      "description": "A long wooden passenger boat with a white canopy carries a group in orange life jackets across a hazy river, a boatman standing at the stern with a long pole. An empty wooden boat is tied up at the rocky shore in the foreground, and grey boulders and green shrubs line the far bank.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": true,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "boat",
+      "mood": "calm",
+      "orientation": "landscape",
+      "place_name": null,
+      "quality_score": 6,
+      "season": "winter",
+      "setting": "wide river with rocky islets",
+      "shape": 1.332,
+      "shot_style": "wide_vista",
+      "shows_private_home": false,
+      "subject": "long wooden passenger boat on a river",
+      "subject_bottom": 0.92,
+      "subject_left": 0.09,
+      "subject_right": 0.93,
+      "subject_top": 0.45,
+      "taken_at": "Saturday 14 November 2026, 12:53",
+      "themes": [
+        "river journeys",
+        "boat rides",
+        "island hopping",
+        "travel photography",
+        "mobile photography"
+      ],
+      "time_of_day": "midday"
+    },
+    "fingerprint": "c22f263e74b8a533",
+    "name": "IMG20261114125338.jpg"
+  },
   "h:257820860628108d716e56a2d0e2ea5c": {
     "analysed_at": "2026-11-10T08:10:59+00:00",
     "analysis": {
@@ -668,6 +804,74 @@
     },
     "fingerprint": "0305033f4f793f4f",
     "name": "IMG20261109115000.jpg"
+  },
+  "h:2916530c7ed3badbdc1d2a19f6dff463": {
+    "analysed_at": "2026-12-08T17:28:49+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "tall palm",
+          "x": 0.49,
+          "y": 0.33
+        },
+        {
+          "is_person": false,
+          "name": "tree reflection",
+          "x": 0.5,
+          "y": 0.7
+        },
+        {
+          "is_person": false,
+          "name": "lone cloud",
+          "x": 0.17,
+          "y": 0.2
+        }
+      ],
+      "category": "landscape",
+      "colors": [
+        "pale blue",
+        "green",
+        "grey",
+        "soft beige"
+      ],
+      "description": "A still lake mirrors a dense line of green trees along the far bank, with one tall palm rising above the rest against a pale hazy sky. The water is glassy, so the reflections run almost as clearly as the trees themselves.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "lake",
+      "mood": "calm",
+      "orientation": "portrait",
+      "place_name": null,
+      "quality_score": 7,
+      "season": "post-monsoon",
+      "setting": "lake edge in rural Karnataka",
+      "shape": 0.75,
+      "shot_style": "reflection_symmetry",
+      "shows_private_home": false,
+      "subject": "still lake with tree line and a tall palm",
+      "subject_bottom": 0.9,
+      "subject_left": 0.0,
+      "subject_right": 1.0,
+      "subject_top": 0.24,
+      "taken_at": "Tuesday 10 November 2026, 10:51",
+      "themes": [
+        "mobile photography",
+        "Karnataka countryside",
+        "lake reflections",
+        "calm nature",
+        "travel Karnataka",
+        "Bengaluru day trips"
+      ],
+      "time_of_day": "late morning"
+    },
+    "fingerprint": "01733431b3337530",
+    "name": "IMG20261110105130.jpg"
   },
   "h:298df3cd933826fc11620deca121766d": {
     "analysed_at": "2026-11-10T07:56:16+00:00",
@@ -1303,6 +1507,75 @@
     "fingerprint": "161fb71f6b4fc195",
     "name": "IMG20261108180126.jpg"
   },
+  "h:486558500d0b61e76063c8cf0394ac5a": {
+    "analysed_at": "2026-12-08T17:29:08+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "young plant",
+          "x": 0.37,
+          "y": 0.35
+        },
+        {
+          "is_person": false,
+          "name": "red pot",
+          "x": 0.62,
+          "y": 0.6
+        },
+        {
+          "is_person": false,
+          "name": "green pot",
+          "x": 0.8,
+          "y": 0.55
+        }
+      ],
+      "category": "macro",
+      "colors": [
+        "green",
+        "cream",
+        "red",
+        "dark brown",
+        "white"
+      ],
+      "description": "A young green plant in a cream pot leads a row of houseplants on a dark wooden table, with a red pot and a green pot behind it. The background is softly blurred, showing a white shelf and a dark doorway inside a home.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": true,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "plant",
+      "mood": "calm",
+      "orientation": "landscape",
+      "place_name": null,
+      "quality_score": 6,
+      "season": null,
+      "setting": "home interior, table by window",
+      "shape": 1.332,
+      "shot_style": "portrait_subject",
+      "shows_private_home": false,
+      "subject": "young potted plant on a wooden table in a home",
+      "subject_bottom": 1.0,
+      "subject_left": 0.05,
+      "subject_right": 0.88,
+      "subject_top": 0.04,
+      "taken_at": "Sunday 06 December 2026, 10:24",
+      "themes": [
+        "houseplants",
+        "plant care",
+        "home greenery",
+        "indoor plants",
+        "calm mornings",
+        "mobile photography"
+      ],
+      "time_of_day": "morning"
+    },
+    "fingerprint": "b8b9b8b4ccc84ed8",
+    "name": "IMG20261206102410.jpg"
+  },
   "h:4994121e13d3b7f86972639f9a67f077": {
     "analysed_at": "2026-11-10T07:57:25+00:00",
     "analysis": {
@@ -1676,6 +1949,210 @@
     },
     "fingerprint": "bf39eec3137ff884",
     "name": "IMG20260927175204.jpg"
+  },
+  "h:62caaad934e14b37e9313bcfdd78aa97": {
+    "analysed_at": "2026-12-08T17:30:14+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "rose centre",
+          "x": 0.5,
+          "y": 0.5
+        },
+        {
+          "is_person": false,
+          "name": "green leaf",
+          "x": 0.15,
+          "y": 0.25
+        },
+        {
+          "is_person": false,
+          "name": "outer petal",
+          "x": 0.7,
+          "y": 0.5
+        }
+      ],
+      "category": "macro",
+      "colors": [
+        "orange",
+        "red",
+        "cream",
+        "green"
+      ],
+      "description": "A single orange-red rose with cream-yellow edges on its petals opens in the middle of the frame, with its centre showing stamens and a dark, slightly damp core. Soft green leaves blur out behind it, and the stem rises from the bottom edge.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "rose",
+      "mood": "calm",
+      "orientation": "portrait",
+      "place_name": null,
+      "quality_score": 7,
+      "season": null,
+      "setting": "garden bush",
+      "shape": 0.75,
+      "shot_style": "close_up_macro",
+      "shows_private_home": false,
+      "subject": "orange and yellow rose in bloom",
+      "subject_bottom": 0.82,
+      "subject_left": 0.08,
+      "subject_right": 0.87,
+      "subject_top": 0.27,
+      "taken_at": "Thursday 12 November 2026, 11:50",
+      "themes": [
+        "macro flowers",
+        "garden roses",
+        "nature close-ups",
+        "mobile photography",
+        "Bengaluru gardens"
+      ],
+      "time_of_day": "daytime"
+    },
+    "fingerprint": "b2e07c1e361ee8d9",
+    "name": "IMG20261112115059.jpg"
+  },
+  "h:63d389942f62d1449ed0882a662f2928": {
+    "analysed_at": "2026-12-08T17:29:37+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "red sun",
+          "x": 0.19,
+          "y": 0.48
+        },
+        {
+          "is_person": false,
+          "name": "twin lamp",
+          "x": 0.5,
+          "y": 0.6
+        },
+        {
+          "is_person": false,
+          "name": "tree branches",
+          "x": 0.88,
+          "y": 0.3
+        }
+      ],
+      "category": "sky",
+      "colors": [
+        "grey",
+        "red",
+        "black",
+        "dark green"
+      ],
+      "description": "A large, soft red sun hangs low in a hazy grey sky, seen through haze that dims its glow. Two black ornate lamps on a cast-iron post sit in the foreground, with dark tree leaves framing the right edge.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "sun",
+      "mood": "calm",
+      "orientation": "portrait",
+      "place_name": null,
+      "quality_score": 7,
+      "season": null,
+      "setting": "street with lamp post and trees",
+      "shape": 0.75,
+      "shot_style": "minimal_negative_space",
+      "shows_private_home": false,
+      "subject": "red sun behind a twin lamp post",
+      "subject_bottom": 0.9,
+      "subject_left": 0.1,
+      "subject_right": 0.82,
+      "subject_top": 0.42,
+      "taken_at": "Saturday 14 November 2026, 16:46",
+      "themes": [
+        "sunset photography",
+        "minimal sky",
+        "street lamps",
+        "mobile photography",
+        "Bengaluru evenings",
+        "calm dusk"
+      ],
+      "time_of_day": "sunset"
+    },
+    "fingerprint": "000387776bee6713",
+    "name": "IMG20261114164627.jpg"
+  },
+  "h:687aa103e3c008311f778fdbd2710694": {
+    "analysed_at": "2026-12-08T17:29:03+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "blossom branch",
+          "x": 0.3,
+          "y": 0.15
+        },
+        {
+          "is_person": true,
+          "name": "painted face",
+          "x": 0.6,
+          "y": 0.45
+        },
+        {
+          "is_person": false,
+          "name": "black lantern",
+          "x": 0.14,
+          "y": 0.6
+        }
+      ],
+      "category": "street",
+      "colors": [
+        "pink",
+        "white",
+        "brown",
+        "grey",
+        "black"
+      ],
+      "description": "A painted woman with closed eyes and flowing hair covers a brick wall, with artificial pink and white cherry blossom branches arching across the top of the frame. A small lantern hangs at the left and a dark signboard hangs in front of the painting.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": true,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "mural",
+      "mood": "romantic",
+      "orientation": "landscape",
+      "place_name": null,
+      "quality_score": 6,
+      "season": null,
+      "setting": "painted brick wall outside a cafe",
+      "shape": 1.332,
+      "shot_style": "portrait_subject",
+      "shows_private_home": false,
+      "subject": "painted woman mural under blossom branches",
+      "subject_bottom": 1.0,
+      "subject_left": 0.0,
+      "subject_right": 1.0,
+      "subject_top": 0.0,
+      "taken_at": "Saturday 05 December 2026, 21:51",
+      "themes": [
+        "street art",
+        "mural",
+        "cafe",
+        "cherry blossom",
+        "Bengaluru cafes",
+        "mobile photography"
+      ],
+      "time_of_day": "daytime"
+    },
+    "fingerprint": "7723e0a040040d0b",
+    "name": "IMG20261205215131.jpg"
   },
   "h:6937fba14e8b797a1fe41c488f37ddd2": {
     "analysed_at": "2026-10-26T19:27:15+00:00",
@@ -2089,6 +2566,75 @@
     "fingerprint": "92f83821c9819181",
     "name": "IMG20260920163820.jpg"
   },
+  "h:7f905ca3df037232cfd9c5e9e7055dc2": {
+    "analysed_at": "2026-12-08T17:29:27+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "lower kitten face",
+          "x": 0.4,
+          "y": 0.8
+        },
+        {
+          "is_person": false,
+          "name": "upper kitten face",
+          "x": 0.66,
+          "y": 0.34
+        },
+        {
+          "is_person": false,
+          "name": "yellow strap",
+          "x": 0.8,
+          "y": 0.06
+        }
+      ],
+      "category": "animals",
+      "colors": [
+        "grey",
+        "brown",
+        "cream",
+        "yellow",
+        "navy"
+      ],
+      "description": "Two tabby kittens are tucked together inside a perforated grey carrier, one stretched across the other with wide, curious eyes looking into the lens. A bit of yellow and navy fabric shows at the top, and a black strap sits at the left edge.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "kittens",
+      "mood": "playful",
+      "orientation": "portrait",
+      "place_name": null,
+      "quality_score": 8,
+      "season": null,
+      "setting": "pet carrier in a vehicle",
+      "shape": 0.751,
+      "shot_style": "portrait_subject",
+      "shows_private_home": false,
+      "subject": "two tabby kittens in a carrier",
+      "subject_bottom": 1.0,
+      "subject_left": 0.0,
+      "subject_right": 1.0,
+      "subject_top": 0.0,
+      "taken_at": "Sunday 15 November 2026, 19:54",
+      "themes": [
+        "pets",
+        "kittens",
+        "cute animals",
+        "pet travel",
+        "mobile photography",
+        "Bengaluru pets"
+      ],
+      "time_of_day": null
+    },
+    "fingerprint": "71319a8e464eccc2",
+    "name": "IMG20261115195400.jpg"
+  },
   "h:7f92c2904b10a7e7f63851428be3cb64": {
     "analysed_at": "2026-10-26T19:27:11+00:00",
     "analysis": {
@@ -2129,6 +2675,75 @@
     },
     "fingerprint": "4848119919596b69",
     "name": "IMG20260928211517.jpg"
+  },
+  "h:85da333ebf3b6779c7ebb15b4f0968fd": {
+    "analysed_at": "2026-12-08T17:28:54+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "pink star flower",
+          "x": 0.3,
+          "y": 0.47
+        },
+        {
+          "is_person": false,
+          "name": "red star flower",
+          "x": 0.34,
+          "y": 0.52
+        },
+        {
+          "is_person": false,
+          "name": "white flower cluster",
+          "x": 0.37,
+          "y": 0.84
+        }
+      ],
+      "category": "macro",
+      "colors": [
+        "pink",
+        "white",
+        "green",
+        "terracotta",
+        "brown"
+      ],
+      "description": "A cluster of small pink and white star-shaped flowers spills over the rim of a terracotta pot, with buds and green leaves reaching across the frame. Two more pots sit softly out of focus at the edges on a pale ledge.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "flower",
+      "mood": "calm",
+      "orientation": "landscape",
+      "place_name": null,
+      "quality_score": 7,
+      "season": null,
+      "setting": "balcony or terrace with potted plants",
+      "shape": 1.333,
+      "shot_style": "close_up_macro",
+      "shows_private_home": false,
+      "subject": "pink and white star flowers on a potted plant",
+      "subject_bottom": 0.98,
+      "subject_left": 0.05,
+      "subject_right": 0.95,
+      "subject_top": 0.2,
+      "taken_at": "Sunday 01 November 2026, 16:04",
+      "themes": [
+        "macro flowers",
+        "potted plants",
+        "balcony gardening",
+        "mobile photography",
+        "Bengaluru home gardens",
+        "nature details"
+      ],
+      "time_of_day": "day"
+    },
+    "fingerprint": "48106467359c9c2c",
+    "name": "IMG20261101160402.jpg"
   },
   "h:863a037450547828279e0e7c34224d7a": {
     "analysed_at": "2026-10-26T19:06:34+00:00",
@@ -2248,6 +2863,80 @@
     },
     "fingerprint": "43130b9a1f8f3034",
     "name": "IMG20261108082331.jpg"
+  },
+  "h:88a7f7986fda1408fff45ab3c977eb57": {
+    "analysed_at": "2026-12-08T17:30:04+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": true,
+          "name": "motorcyclist",
+          "x": 0.52,
+          "y": 0.6
+        },
+        {
+          "is_person": false,
+          "name": "yellow tarpaulin truck",
+          "x": 0.37,
+          "y": 0.6
+        },
+        {
+          "is_person": false,
+          "name": "rocky hill",
+          "x": 0.5,
+          "y": 0.35
+        },
+        {
+          "is_person": false,
+          "name": "road curve",
+          "x": 0.3,
+          "y": 0.85
+        }
+      ],
+      "category": "travel",
+      "colors": [
+        "grey",
+        "beige",
+        "pale blue",
+        "yellow",
+        "green"
+      ],
+      "description": "A curving two-lane road runs toward a rocky hill under a pale hazy sky. A motorcyclist rides ahead of a loaded truck with a yellow tarpaulin, and white buildings sit among palms at the foot of the hill.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": true,
+      "has_text_or_logo": true,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "road",
+      "mood": "calm",
+      "orientation": "landscape",
+      "place_name": null,
+      "quality_score": 5,
+      "season": null,
+      "setting": "highway edge on the outskirts of a town",
+      "shape": 1.333,
+      "shot_style": "wide_vista",
+      "shows_private_home": false,
+      "subject": "road with a rider and a hill beyond",
+      "subject_bottom": 0.98,
+      "subject_left": 0.0,
+      "subject_right": 1.0,
+      "subject_top": 0.36,
+      "taken_at": "Thursday 05 November 2026, 11:38",
+      "themes": [
+        "road travel",
+        "Karnataka highways",
+        "everyday journeys",
+        "mobile photography",
+        "Bengaluru outskirts"
+      ],
+      "time_of_day": "late morning"
+    },
+    "fingerprint": "46028d4c1053031b",
+    "name": "IMG20261105113809.jpg"
   },
   "h:8a0e825c5a8c5d2ed2ce004215695329": {
     "analysed_at": "2026-10-26T19:06:24+00:00",
@@ -2808,6 +3497,73 @@
     "fingerprint": "f0b0909987ce78b4",
     "name": "IMG20260928083821.jpg"
   },
+  "h:a3faa22aebc453716111f8185bdc6a1d": {
+    "analysed_at": "2026-12-08T17:28:38+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "lavender flower cluster",
+          "x": 0.7,
+          "y": 0.5
+        },
+        {
+          "is_person": false,
+          "name": "left flower spike",
+          "x": 0.2,
+          "y": 0.6
+        },
+        {
+          "is_person": false,
+          "name": "yellow flower centre",
+          "x": 0.64,
+          "y": 0.5
+        }
+      ],
+      "category": "macro",
+      "colors": [
+        "lavender",
+        "violet",
+        "green",
+        "yellow"
+      ],
+      "description": "Two clusters of pale lavender water hyacinth flowers rise above a crowd of glossy green leaves. Each bloom has a violet blotch and a yellow centre spot, and the soft colours stand out against the dark green.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "water hyacinth",
+      "mood": "calm",
+      "orientation": "portrait",
+      "place_name": null,
+      "quality_score": 7,
+      "season": null,
+      "setting": "pond or lake edge with floating vegetation",
+      "shape": 0.75,
+      "shot_style": "close_up_macro",
+      "shows_private_home": false,
+      "subject": "water hyacinth flower spikes among broad green leaves",
+      "subject_bottom": 0.87,
+      "subject_left": 0.05,
+      "subject_right": 0.9,
+      "subject_top": 0.29,
+      "taken_at": "Saturday 14 November 2026, 15:04",
+      "themes": [
+        "macro flowers",
+        "nature close-up",
+        "mobile photography",
+        "Karnataka wetlands",
+        "water plants"
+      ],
+      "time_of_day": "daytime"
+    },
+    "fingerprint": "27664723674b82ce",
+    "name": "IMG20261114150407.jpg"
+  },
   "h:ae434c106f1ecf13abcbb90d2387407e": {
     "analysed_at": "2026-10-26T19:17:38+00:00",
     "analysis": {
@@ -2893,6 +3649,68 @@
     },
     "fingerprint": "6f6f7961fc86fc9e",
     "name": "IMG20260928120717.jpg"
+  },
+  "h:afa91b7b8de5dc2f05e1998357ec0958": {
+    "analysed_at": "2026-12-08T17:30:00+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "red flag",
+          "x": 0.405,
+          "y": 0.63
+        },
+        {
+          "is_person": false,
+          "name": "rocky island",
+          "x": 0.68,
+          "y": 0.65
+        }
+      ],
+      "category": "landscape",
+      "colors": [
+        "grey",
+        "pale white",
+        "dark green",
+        "muted brown",
+        "orange-red"
+      ],
+      "description": "A wide river lies flat and pale under a heavy morning haze, with low wooded islands scattered across the water. A small red-orange flag stands on the nearest island, and a line of hazy trees fades into the distance.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "river",
+      "mood": "calm",
+      "orientation": "landscape",
+      "place_name": null,
+      "quality_score": 5,
+      "season": "winter",
+      "setting": "river at dawn",
+      "shape": 1.333,
+      "shot_style": "wide_vista",
+      "shows_private_home": false,
+      "subject": "misty river with wooded islands",
+      "subject_bottom": 1.0,
+      "subject_left": 0.0,
+      "subject_right": 1.0,
+      "subject_top": 0.0,
+      "taken_at": "Saturday 14 November 2026, 16:28",
+      "themes": [
+        "misty mornings",
+        "river landscapes",
+        "Karnataka nature",
+        "quiet travel",
+        "mobile photography"
+      ],
+      "time_of_day": "early morning"
+    },
+    "fingerprint": "03030717e9c9170b",
+    "name": "IMG20261114162843.jpg"
   },
   "h:b1355c0cdd8b79363623f7ab1e7a01e2": {
     "analysed_at": "2026-10-26T19:06:53+00:00",
@@ -3174,6 +3992,73 @@
     "fingerprint": "0b1b474f0f0f0f0f",
     "name": "IMG20261109185323.jpg"
   },
+  "h:c31436ef690dc2fbd0b4235b8ff969a2": {
+    "analysed_at": "2026-12-08T17:30:09+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "pink water lily",
+          "x": 0.27,
+          "y": 0.48
+        },
+        {
+          "is_person": false,
+          "name": "upright lily bloom",
+          "x": 0.44,
+          "y": 0.37
+        },
+        {
+          "is_person": false,
+          "name": "opening bud",
+          "x": 0.74,
+          "y": 0.69
+        }
+      ],
+      "category": "landscape",
+      "colors": [
+        "pink",
+        "magenta",
+        "olive green",
+        "dark brown"
+      ],
+      "description": "Three bright pink water lilies rise from a dark, still pond covered with broad lily pads. Their reflections sit in the water beneath, and one bud is only just opening on the right.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "water lily",
+      "mood": "calm",
+      "orientation": "portrait",
+      "place_name": null,
+      "quality_score": 8,
+      "season": null,
+      "setting": "pond with lily pads",
+      "shape": 0.75,
+      "shot_style": "reflection_symmetry",
+      "shows_private_home": false,
+      "subject": "three pink water lilies among lily pads on dark water",
+      "subject_bottom": 0.9,
+      "subject_left": 0.1,
+      "subject_right": 0.94,
+      "subject_top": 0.28,
+      "taken_at": "Sunday 08 November 2026, 08:19",
+      "themes": [
+        "macro flowers",
+        "pond nature",
+        "mobile photography",
+        "Karnataka nature",
+        "reflections"
+      ],
+      "time_of_day": "morning"
+    },
+    "fingerprint": "3982d03acc1a4e64",
+    "name": "IMG20261108081924.jpg"
+  },
   "h:c359b900f6c9da6a25a816ad34c85701": {
     "analysed_at": "2026-10-26T19:26:58+00:00",
     "analysis": {
@@ -3432,6 +4317,73 @@
     },
     "fingerprint": "0f37f392d286cc9a",
     "name": "IMG20260927172334.jpg"
+  },
+  "h:cfce5394cdab8a562fd279d3e6ec5818": {
+    "analysed_at": "2026-12-08T17:29:53+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "amber headlights",
+          "x": 0.5,
+          "y": 0.67
+        },
+        {
+          "is_person": false,
+          "name": "street lamp",
+          "x": 0.13,
+          "y": 0.35
+        },
+        {
+          "is_person": false,
+          "name": "office tower",
+          "x": 0.5,
+          "y": 0.4
+        }
+      ],
+      "category": "night",
+      "colors": [
+        "charcoal",
+        "amber",
+        "silver",
+        "deep blue"
+      ],
+      "description": "A silver SUV sits head-on on a wet night road, its amber running lights glowing. Behind it, office towers and street lamps light up the Bengaluru skyline, and a blurred scooter passes on the left.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": true,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "car",
+      "mood": "dramatic",
+      "orientation": "portrait",
+      "place_name": null,
+      "quality_score": 7,
+      "season": null,
+      "setting": "city road at night",
+      "shape": 0.751,
+      "shot_style": "night_lights",
+      "shows_private_home": true,
+      "subject": "silver SUV parked on a city road at night",
+      "subject_bottom": 0.83,
+      "subject_left": 0.18,
+      "subject_right": 0.74,
+      "subject_top": 0.47,
+      "taken_at": "Thursday 05 November 2026, 19:06",
+      "themes": [
+        "night city photography",
+        "car photography",
+        "Bengaluru at night",
+        "mobile night photography",
+        "urban road scenes"
+      ],
+      "time_of_day": "night"
+    },
+    "fingerprint": "03c656c7e7e3c161",
+    "name": "IMG20261105190606.jpg"
   },
   "h:d73fc70c8452455d468908418e71360c": {
     "analysed_at": "2026-10-26T19:18:17+00:00",
@@ -3822,6 +4774,142 @@
     "fingerprint": "b595d9f3313190d8",
     "name": "IMG20261018104837.jpg"
   },
+  "h:f3039b2adb9aac3c44395eed07baca89": {
+    "analysed_at": "2026-12-08T17:28:44+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "forested hill",
+          "x": 0.45,
+          "y": 0.42
+        },
+        {
+          "is_person": false,
+          "name": "dark dome object",
+          "x": 0.56,
+          "y": 0.91
+        },
+        {
+          "is_person": false,
+          "name": "wooden poles",
+          "x": 0.55,
+          "y": 0.75
+        }
+      ],
+      "category": "landscape",
+      "colors": [
+        "grey",
+        "green",
+        "gold",
+        "brown"
+      ],
+      "description": "A wooded hill rises above a flat stubble field, its slopes dense with green trees under a heavy grey sky. Two wooden poles and a small dark dome-shaped object sit in the golden grass in the foreground.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "hill",
+      "mood": "calm",
+      "orientation": "landscape",
+      "place_name": null,
+      "quality_score": 5,
+      "season": "monsoon",
+      "setting": "rural fields at the foot of a forested hill",
+      "shape": 1.333,
+      "shot_style": "wide_vista",
+      "shows_private_home": false,
+      "subject": "forested hill over dry paddy fields under grey cloud",
+      "subject_bottom": 0.92,
+      "subject_left": 0.0,
+      "subject_right": 1.0,
+      "subject_top": 0.35,
+      "taken_at": "Friday 20 November 2026, 15:56",
+      "themes": [
+        "nature",
+        "rural Karnataka",
+        "monsoon landscape",
+        "hills",
+        "travel"
+      ],
+      "time_of_day": "day"
+    },
+    "fingerprint": "4e12e6c038e7b29a",
+    "name": "IMG20261120155622.jpg"
+  },
+  "h:f3aa89c1aba95e810e8cc09c5038a8c6": {
+    "analysed_at": "2026-12-08T17:29:17+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "stepped concrete weir",
+          "x": 0.45,
+          "y": 0.8
+        },
+        {
+          "is_person": false,
+          "name": "river channel",
+          "x": 0.5,
+          "y": 0.66
+        },
+        {
+          "is_person": false,
+          "name": "boulder outcrop",
+          "x": 0.65,
+          "y": 0.45
+        }
+      ],
+      "category": "landscape",
+      "colors": [
+        "grey",
+        "pale blue",
+        "green",
+        "brown",
+        "concrete grey"
+      ],
+      "description": "A hazy grey sky sits over a wide river lined with green scrub and scattered grey boulders. In the foreground, stepped concrete walls step down toward the water, likely a weir or spillway. The distant banks fade into a soft, misty horizon.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "river",
+      "mood": "calm",
+      "orientation": "landscape",
+      "place_name": null,
+      "quality_score": 6,
+      "season": "winter",
+      "setting": "river weir in open countryside",
+      "shape": 1.332,
+      "shot_style": "wide_vista",
+      "shows_private_home": false,
+      "subject": "river running past a stepped concrete weir",
+      "subject_bottom": 1.0,
+      "subject_left": 0.0,
+      "subject_right": 1.0,
+      "subject_top": 0.0,
+      "taken_at": "Saturday 14 November 2026, 14:56",
+      "themes": [
+        "river landscapes",
+        "Karnataka travel",
+        "dams and water",
+        "mobile photography",
+        "quiet morning walks",
+        "Bengaluru day trips"
+      ],
+      "time_of_day": "day"
+    },
+    "fingerprint": "0402040b86d21e03",
+    "name": "IMG20261114145658.jpg"
+  },
   "h:f504050102b11121536ccaa17a3f1cc2": {
     "analysed_at": "2026-10-26T19:27:18+00:00",
     "analysis": {
@@ -3906,6 +4994,73 @@
     },
     "fingerprint": "0ccc23178e292535",
     "name": "IMG20260928081814.jpg"
+  },
+  "h:f74bc3ecf6a0842f4f92fd86f5cf1ffa": {
+    "analysed_at": "2026-12-08T17:29:31+00:00",
+    "analysis": {
+      "anchors": [
+        {
+          "is_person": false,
+          "name": "rose centre",
+          "x": 0.47,
+          "y": 0.6
+        },
+        {
+          "is_person": false,
+          "name": "outer petal",
+          "x": 0.3,
+          "y": 0.78
+        },
+        {
+          "is_person": false,
+          "name": "green leaf",
+          "x": 0.12,
+          "y": 0.35
+        }
+      ],
+      "category": "macro",
+      "colors": [
+        "orange",
+        "yellow",
+        "green",
+        "dark green"
+      ],
+      "description": "A single orange rose with yellow-tinged petals opens at the centre of the frame, its stamens dusted yellow in the middle. Dark green leaves blur softly around it, and a few water beads sit on the outer petals.",
+      "has_children": false,
+      "has_identifiable_strangers": false,
+      "has_people": false,
+      "has_text_or_logo": false,
+      "is_devotional": false,
+      "is_explicit": false,
+      "is_screenshot_or_meme": false,
+      "is_sensitive_topic": false,
+      "main_subject": "rose",
+      "mood": "calm",
+      "orientation": "portrait",
+      "place_name": null,
+      "quality_score": 8,
+      "season": "monsoon",
+      "setting": "garden bush",
+      "shape": 0.75,
+      "shot_style": "close_up_macro",
+      "shows_private_home": false,
+      "subject": "orange rose in a garden bush",
+      "subject_bottom": 0.95,
+      "subject_left": 0.06,
+      "subject_right": 0.91,
+      "subject_top": 0.3,
+      "taken_at": "Tuesday 10 November 2026, 08:16",
+      "themes": [
+        "macro flowers",
+        "garden photography",
+        "mobile photography",
+        "Bengaluru gardens",
+        "flower lovers"
+      ],
+      "time_of_day": "morning"
+    },
+    "fingerprint": "3cc9cd172b3306cc",
+    "name": "IMG20261110081616.jpg"
   },
   "h:fc2964b5cf8b73f1b09a9aaf35028f9a": {
     "analysed_at": "2026-11-10T08:11:14+00:00",

@@ -285,7 +285,9 @@ cp .env.example .env             # then fill it in
 
 ```bash
 forge profiles                   # list profiles
-forge plan -p main --days 7      # what the planner would post this week, with reasons
+forge plan -p main --days 7      # what the planner would post this week, with reasons (--replan resets queue)
+forge chapters -p main           # inspect or build the queued 6-post visual chapters (--replan rebuilds)
+forge grid-preview -p main       # render a 3x3 grid contact sheet into drafts/grid-preview/
 forge preview -p main            # full workflow, saved to drafts/, nothing posted
 forge check -p main              # verify the AI key, the token, quota and photo folder
 forge post -p main               # post today's photo (needs GITHUB_TOKEN in .env)
@@ -393,7 +395,7 @@ The poster, gallery frame and the postcard, ticket, magazine and festive frames 
 
 **Looks.** On top of the style, code picks a look by plain rules, with no AI call: the paper behind a pop-out or mat, instant prints for a grid of two to four, or the marks for a notes post. The photo's mood and category choose the candidates, the date picks one, and the last 3 looks are avoided when others exist. Narrow them with `selection.style.looks`.
 
-**Colour grading & caption modes.** Under `image.color_grading`, posts get subtle pure-Pillow 3D-LUT grading (`natural`, `classic_chrome`, `portra_warm`, `tucker_matte`, `whitehead_night`, `kodak_gold`, `schaller_mono`) converted to sRGB first, with `food`, `event`, `macro` and devotional shots protected from monochrome, `popout` kept unedited (`natural`), and graded previews shown to the caption writer and reviewer. Captions rotate through `caption_mode` voices (`title_fragment`, `field_note`, `dry_one_liner`, `micro_story`, rare `gentle_question`, `devotional`), and every post logs its `style`, `look`, `color_grade`, `caption_mode`, and `meta` in `state/<profile>/posts.json` so consecutive posts stay varied. Try all 7 grades locally with `forge style-preview <image_path> -p main`.
+**Visual chapters, grid balance & colour grading.** With `selection.strategy: chapters` (default), uploaded batches are organised into 6-post (2 grid rows, or 3-post 1-row fallback) chapters stored in `state/<profile>/queue.json` (hashed keys only). Each chapter holds one unified mood and `color_grade` while rotating `shot_style` (avoiding adjacent and 3-column row-below repeats), `style` (`portfolio_first` keeps `single`/`mat`/`ambient_blur`/photo carousels at ~65–75% and caps graphic templates to `max_templates_per_6: 2`), `main_subject`, and `caption_mode` (`title_fragment`, `field_note`, `dry_one_liner`, `micro_story`, rare `gentle_question`, `devotional`). New mid-chapter uploads wait for the next chapter unless a devotional/festival interrupt fits. Subtle pure-Pillow 3D-LUT colour grades (`natural`, `classic_chrome`, `portra_warm`, `tucker_matte`, `whitehead_night`, `kodak_gold`, `schaller_mono`) convert wide-gamut images to sRGB first, protect `food`/`event`/`macro`/devotional photos from monochrome, and keep `popout` unedited. Try `forge style-preview <image_path> -p main`, `forge chapters -p main`, and `forge grid-preview -p main`. Optional public `instagram.locations` (`place_name -> Meta Page ID`) adds Instagram `location_id` tags when `shows_private_home` is false.
 
 - **Choosing:** leave `selection.style.name` at `any`, or set it in `config/profiles.yaml`, or choose **style**, **mood** and **category** when you start the Run workflow by hand. The repository variable `POST_STYLE` sets the style for scheduled runs. Locally: `forge preview -p main --style palette --mood nostalgic`.
 - **Mood and category** narrow today's photos to those the analyst gave that mood or category. If none match, the planner chooses from all photos and the run says so.

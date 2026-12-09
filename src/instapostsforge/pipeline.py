@@ -15,6 +15,8 @@ import logging
 import os
 import random
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Callable
 from datetime import date, datetime, timedelta
@@ -22,7 +24,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .agents import AIWorkflow, PlanItem, SetPhoto, build_workflow
+from .agents import AIWorkflow, ChapterItem, PlanItem, SetPhoto, build_workflow
 from .agents.playbooks import NO_QUOTE_CATEGORIES
 from .captions import CaptionError, CaptionRules, ContentPolicy, normalize_caption, trim_caption_text
 from .config import Profile
@@ -39,6 +41,7 @@ from .imaging import (
     resolve_caption_mode,
     resolve_color_grade,
 )
+from .imaging.grading import COLOR_GRADES
 from .imaging import backdrops, carousels, frames, layouts, marks, popout
 from .imaging.palette import palette
 from .imaging.processor import _to_jpeg
@@ -47,7 +50,7 @@ from .publishers import InstagramPublisher, Publisher
 from .sources import PhotoSource, build_source
 from .state import ProfileState
 from .state.store import photo_key
-from .styles import FALLBACK, MULTI_STYLES, SINGLE_STYLES, Look, StyleRequest, choose_look, choose_style, grid_size, look_brief, style_request, usable_anchors
+from .styles import FALLBACK, MULTI_STYLES, SINGLE_STYLES, TEMPLATE_STYLES, Look, StyleRequest, choose_look, choose_style, grid_size, look_brief, style_request, usable_anchors
 from .usage import UsageLog
 
 log = logging.getLogger(__name__)
@@ -166,6 +169,7 @@ class Run:
         self.profile = profile
         self.c = components
         self.today = today or date.today()
+        self._lock = threading.Lock()
         self._raw_bytes: dict[str, bytes] = {}
         self._images: dict[str, PreparedImage] = {}
         self.notes: list[str] = []
@@ -216,14 +220,22 @@ class Run:
         return unposted, len(photos)
 
     def raw_bytes(self, photo: Photo) -> bytes:
-        if photo.id not in self._raw_bytes:
-            self._raw_bytes[photo.id] = self.c.source.download(photo)
-        return self._raw_bytes[photo.id]
+        with self._lock:
+            cached = self._raw_bytes.get(photo.id)
+        if cached is not None:
+            return cached
+        data = self.c.source.download(photo)
+        with self._lock:
+            return self._raw_bytes.setdefault(photo.id, data)
 
     def image(self, photo: Photo) -> PreparedImage:
-        if photo.id not in self._images:
-            self._images[photo.id] = prepare_image(self.raw_bytes(photo), self.profile.image)
-        return self._images[photo.id]
+        with self._lock:
+            cached = self._images.get(photo.id)
+        if cached is not None:
+            return cached
+        prepared = prepare_image(self.raw_bytes(photo), self.profile.image)
+        with self._lock:
+            return self._images.setdefault(photo.id, prepared)
 
     def grade_intensity(self) -> float:
         return float(((self.profile.image.get("color_grading") or {}).get("intensity", 0.65)))
@@ -267,6 +279,7 @@ class Run:
 
     def analyse_new(self, photos: list[Photo]) -> None:
         budget = int(self.profile.ai.get("max_new_analyses_per_run", 20))
+        to_analyze: list[Photo] = []
         for photo in photos:
             existing = self.c.state.analysis_for(photo.id)
             if existing is not None and "category" in existing and "main_subject" in existing:
@@ -282,16 +295,28 @@ class Run:
             if budget <= 0:
                 break
             budget -= 1
+            to_analyze.append(photo)
+
+        def _scan(photo: Photo) -> None:
             try:
-                preview = self.image(photo).preview_jpeg
+                prepared = self.image(photo)
+                preview = prepared.preview_jpeg
                 analysis = self.c.ai.analyze(preview, photo_name=photo.name)
                 if taken := self.taken_at(photo):
                     analysis["taken_at"] = taken  # from metadata, not the model, so later steps can trust it
-                analysis["shape"] = self.image(photo).shape
-                analysis["orientation"] = orientation(analysis["shape"])
+                analysis["shape"] = prepared.shape
+                analysis["orientation"] = orientation(prepared.shape)
                 self.c.state.save_analysis(photo.id, photo.name, analysis, fingerprint(preview))
             except Exception as err:
                 log.warning("Could not analyse %s: %s", photo.name, err)
+
+        if len(to_analyze) <= 1:
+            for photo in to_analyze:
+                _scan(photo)
+            return
+        workers = min(4, len(to_analyze))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(_scan, to_analyze))
 
     # --- content rules (code, so they hold whatever the AI says) ---------------
 
@@ -335,17 +360,17 @@ class Run:
     def members(self, entry: tuple[Photo, PlanItem]) -> list[str]:
         return [entry[0].id, *entry[1].extra_ids]
 
-    def keep_variety(self, order: list[tuple[Photo, PlanItem]], horizon: int) -> list[tuple[Photo, PlanItem]]:
+    def keep_variety(self, order: list[tuple[Photo, PlanItem]], horizon: int, *, history_override: list[dict] | None = None) -> list[tuple[Photo, PlanItem]]:
         """Reorders so no main subject repeats within a few days, no mood exceeds its weekly limit,
-        and consecutive posts vary shot_style (and category when no_repeat_category is on).
-        Relaxes shot_style before relaxing harder rules (subject, mood, category)."""
+        and consecutive or vertically stacked posts (3-column grid) vary shot_style.
+        Relaxes row-neighbour then consecutive shot_style before relaxing harder rules (subject, mood, category)."""
         planning = self.profile.ai.get("planning") or {}
         no_repeat = planning.get("no_repeat_category", False)
         no_repeat_shot = planning.get("no_repeat_shot_style", True)
         subject_days = int(planning.get("no_repeat_subject_days", 3))
         max_mood = int(planning.get("max_same_mood_per_7_days", 2))
         max_multi = int(self.multi().get("max_per_7_days", 3))
-        history = self.c.state.history(limit=max(7, subject_days))
+        history = list(history_override) if history_override is not None else self.c.state.history(limit=max(7, subject_days))
         # Today's post must not share a category with the last post, nor with anything posted
         # yesterday or earlier today (a second run in one day still counts against yesterday).
         since = (self.today - timedelta(days=1)).isoformat()
@@ -361,13 +386,16 @@ class Run:
             remaining = [e for e in remaining if not used & set(self.members(e))]  # a photo goes out once
             if not remaining:
                 break
+            row_below_shot = sim_history[2].get("shot_style") if len(sim_history) > 2 else None
 
-            def fits(entry, *, check_shot: bool = True):
+            def fits(entry, *, check_shot: bool = True, check_row: bool = True):
                 analysis = self.c.state.analysis_for(entry[0].id) or {}
                 category, mood, shot = analysis.get("category"), analysis.get("mood"), analysis.get("shot_style")
                 if no_repeat and category and category in last_categories:
                     return False
                 if check_shot and no_repeat_shot and shot and last_shot_style and shot == last_shot_style:
+                    return False
+                if check_row and no_repeat_shot and shot and row_below_shot and shot == row_below_shot:
                     return False
                 taken = set().union(*recent_subjects[:subject_days])
                 if any(subject_word((self.c.state.analysis_for(i) or {}).get("main_subject")) in taken - {""} for i in self.members(entry)):
@@ -375,8 +403,11 @@ class Run:
                 return not mood or recent_moods[:6].count(mood) < max_mood
 
             pick = next(
-                (e for e in remaining if fits(e, check_shot=True)),
-                next((e for e in remaining if fits(e, check_shot=False)), remaining[0]),
+                (e for e in remaining if fits(e, check_shot=True, check_row=True)),
+                next(
+                    (e for e in remaining if fits(e, check_shot=True, check_row=False)),
+                    next((e for e in remaining if fits(e, check_shot=False, check_row=False)), remaining[0]),
+                ),
             )
             if pick is not remaining[0]:
                 log.info("Moved %s up to keep the feed varied.", pick[0].name)
@@ -392,6 +423,7 @@ class Run:
                 post_style=pick[1].style or self.style.name,
                 planned_grade=pick[1].color_grade,
                 grading_cfg=self.profile.image.get("color_grading") or {},
+                lock_planned=bool(pick[1].chapter_title),
             )
             mode = resolve_caption_mode(
                 analysis,
@@ -488,38 +520,201 @@ class Run:
         self.notes.append(f"No unposted photo has {wanted}, so the planner chose from all photos.")
         return photos
 
-    def plan(self, photos: list[Photo], horizon: int = 1) -> list[tuple[Photo, PlanItem]]:
+    def _prepare_planner_pool(self, photos: list[Photo], rng: random.Random) -> tuple[list[Photo], list[dict], list[PhotoSet], dict | None]:
+        """Builds candidate briefs and multi-photo sets shared by both single-post and chapter planners."""
+        limit = int(self.profile.selection.get("max_candidates", 60))
+        pool = sorted(photos, key=lambda p: (-(self.c.state.analysis_for(p.id) or {}).get("quality_score", 0), p.id))[:limit]
+        rng.shuffle(pool)  # so the planner doesn't always read the same photos first
+        candidates = []
+        for p in pool:
+            analysis = self.c.state.analysis_for(p.id) or {}
+            candidates.append({"photo_id": p.id, "name": p.name, **{k: analysis.get(k) for k in ANALYSIS_FIELDS if k in analysis}})
+        multi = self.multi()
+        log.info("Multi-photo posts are %s (%s).", "on" if multi["enabled"] else "off", multi["switched_by"])
+        sets = self.photo_sets(pool) if multi["enabled"] else []
+        rng.shuffle(sets)
+        brief_sets = None
+        if sets:
+            history = self.c.state.history(limit=7)
+            brief_sets = {
+                "max_photos_per_post": multi["max_photos"],
+                "multi_photo_posts_in_last_7": sum(1 for h in history if h.get("photo_count", 1) > 1),
+                "sets": [{"set_id": x.set_id, "kind": x.kind, "photo_ids": x.ids} for x in sets],
+            }
+            if self.style.wants_set:
+                brief_sets["todays_style"] = (
+                    f"The account owner chose a {self.style.name} post today, so plan today's post as a multi-photo post "
+                    f"from one set: the cover plus 1 to {multi['max_photos'] - 1} extra photos"
+                    + (" (3, 5 or 8 extras fill a grid of 4, 6 or 9 best)" if self.style.name == "grid" else "")
+                    + ". The photos are redrawn onto the layout, so they needn't share a shape; pick ones that look good together."
+                )
+        return pool, candidates, sets, brief_sets
+
+    def _queued_chapter_entries(self, photos: list[Photo]) -> tuple[list[tuple[Photo, PlanItem]], set[str]]:
+        """Resolves queued visual-chapter items stored by photo_key back to current unposted Photos."""
+        by_key = {photo_key(p.id): p for p in photos}
+        entries: list[tuple[Photo, PlanItem]] = []
+        queued_keys: set[str] = set()
+        for ch in (self.c.state.queue or {}).get("chapters") or []:
+            ch_title = str(ch.get("title") or "").strip() or None
+            ch_grade = ch.get("color_grade")
+            for raw in ch.get("items") or []:
+                pkey = raw.get("photo_key")
+                photo = by_key.get(pkey)
+                if not photo or pkey in queued_keys:
+                    continue
+                extra_ids = []
+                for ek in raw.get("extra_keys") or []:
+                    if ek in by_key and ek != pkey and ek not in queued_keys:
+                        extra_ids.append(by_key[ek].id)
+                queued_keys.add(pkey)
+                queued_keys.update(photo_key(i) for i in extra_ids)
+                entries.append(
+                    (
+                        photo,
+                        PlanItem(
+                            photo_id=photo.id,
+                            reason=str(raw.get("reason") or f"Visual chapter: {ch_title or 'series'}"),
+                            angle=str(raw.get("angle") or ""),
+                            extra_ids=extra_ids,
+                            style=raw.get("style"),
+                            caption_mode=raw.get("caption_mode"),
+                            color_grade=raw.get("color_grade") or ch_grade,
+                            chapter_title=ch_title,
+                        ),
+                    )
+                )
+        return entries, queued_keys
+
+    def _build_chapter_queue(self, photos: list[Photo], rng: random.Random, *, persist_queue: bool) -> list[tuple[Photo, PlanItem]]:
+        """Calls the AI chapter planner, normalizes variety/templates inside each chapter, and optionally persists queue.json."""
+        by_id = {p.id: p for p in photos}
+        _, candidates, sets, brief_sets = self._prepare_planner_pool(photos, rng)
+        chapters_cfg = self.profile.selection.get("chapters") or {}
+        style_cfg = self.profile.selection.get("style") or {}
+        chapter_size = int(chapters_cfg.get("size", 6))
+        min_size = int(chapters_cfg.get("min_size", 3))
+        max_templates = int(chapters_cfg.get("max_templates_per_chapter", style_cfg.get("max_templates_per_6", 2)))
+        style_options = self.style.options_for_planner()
+        planned = self.c.ai.plan_chapters(
+            candidates,
+            self.c.state.history(limit=12),
+            today=self.today,
+            chapter_size=chapter_size,
+            min_size=min_size,
+            max_templates=max_templates,
+            photo_sets=brief_sets,
+            **({"style_options": style_options} if style_options else {}),
+        )
+        seen: set[str] = set()
+        normalized_chapters: list[dict] = []
+        flattened: list[tuple[Photo, PlanItem]] = []
+        sim_history = self.c.state.history(limit=12)
+        for ch in planned:
+            ch_title = str(ch.title or "").strip() or "Untitled chapter"
+            ch_grade = ch.color_grade if ch.color_grade in COLOR_GRADES else "natural"
+            raw_entries: list[tuple[Photo, PlanItem]] = []
+            tpl_count = 0
+            for item in ch.items:
+                if item.photo_id not in by_id or item.photo_id in seen:
+                    continue
+                item.extra_ids = self.check_extras(item, sets, set(by_id) - seen) if item.extra_ids else []
+                item.chapter_title = ch_title
+                item.color_grade = ch_grade
+                if item.style in TEMPLATE_STYLES:
+                    if tpl_count >= max_templates:
+                        item.style = "single"
+                    else:
+                        tpl_count += 1
+                raw_entries.append((by_id[item.photo_id], item))
+                seen.add(item.photo_id)
+                seen.update(item.extra_ids)
+            if not raw_entries:
+                continue
+            ordered = self.keep_variety(raw_entries, len(raw_entries), history_override=sim_history)
+            for p, it in ordered:
+                it.chapter_title = ch_title
+                analysis = self.c.state.analysis_for(p.id) or {}
+                sim_history.insert(0, {"color_grade": it.color_grade, "caption_mode": it.caption_mode, "style": it.style or "single", **analysis})
+            normalized_chapters.append(
+                {
+                    "title": ch_title,
+                    "color_grade": ordered[0][1].color_grade or ch_grade,
+                    "items": [
+                        {
+                            "photo_key": photo_key(p.id),
+                            "extra_keys": [photo_key(x) for x in it.extra_ids],
+                            "style": it.style,
+                            "caption_mode": it.caption_mode,
+                            "color_grade": it.color_grade or ch_grade,
+                            "angle": it.angle,
+                            "reason": it.reason,
+                        }
+                        for p, it in ordered
+                    ],
+                }
+            )
+            flattened.extend(ordered)
+        if not flattened:
+            return []
+        if persist_queue:
+            self.c.state.save_queue(normalized_chapters)
+        return flattened
+
+    def plan(self, photos: list[Photo], horizon: int = 1, *, replan: bool = False, persist_queue: bool = False) -> list[tuple[Photo, PlanItem]]:
         photos = self.chosen_kind(self.eligible(photos))
         by_id = {p.id: p for p in photos}
         rng = random.Random(self.today.isoformat())
         strategy = self.profile.selection.get("strategy", "ai_planner")
+        if strategy == "chapters":
+            entries, queued_keys = ([], set()) if replan else self._queued_chapter_entries(photos)
+            chapters_cfg = self.profile.selection.get("chapters") or {}
+            if entries and not replan:
+                if chapters_cfg.get("allow_festival_interrupt", True):
+                    history = self.c.state.history(limit=3)
+                    already_devotional = bool(history and history[0].get("caption_mode") == "devotional")
+                    if not already_devotional:
+                        interrupt = next(
+                            (
+                                p
+                                for p in sorted(photos, key=lambda x: (-(self.c.state.analysis_for(x.id) or {}).get("quality_score", 0), x.id))
+                                if photo_key(p.id) not in queued_keys and (self.c.state.analysis_for(p.id) or {}).get("is_devotional")
+                            ),
+                            None,
+                        )
+                        if interrupt:
+                            analysis = self.c.state.analysis_for(interrupt.id) or {}
+                            grade = resolve_color_grade(
+                                analysis,
+                                history,
+                                photo_id=interrupt.id,
+                                post_style=self.style.name,
+                                grading_cfg=self.profile.image.get("color_grading") or {},
+                            )
+                            entries.insert(
+                                0,
+                                (
+                                    interrupt,
+                                    PlanItem(
+                                        interrupt.id,
+                                        "Festival or devotional photo added mid-chapter.",
+                                        "Quiet seasonal or festival moment.",
+                                        caption_mode="devotional",
+                                        color_grade=grade,
+                                    ),
+                                ),
+                            )
+                return entries[:horizon]
+            try:
+                built = self._build_chapter_queue(photos, rng, persist_queue=persist_queue)
+                if built:
+                    return built[:horizon]
+                log.warning("Chapter planner returned no usable photo IDs; falling back to single-post planner.")
+            except Exception as err:
+                log.warning("Chapter planner failed (%s); falling back to single-post planner.", err)
+            strategy = "ai_planner"
         if strategy == "ai_planner":
-            limit = int(self.profile.selection.get("max_candidates", 60))
-            pool = sorted(photos, key=lambda p: (-(self.c.state.analysis_for(p.id) or {}).get("quality_score", 0), p.id))[:limit]
-            rng.shuffle(pool)  # so the planner doesn't always read the same photos first
-            candidates = []
-            for p in pool:
-                analysis = self.c.state.analysis_for(p.id) or {}
-                candidates.append({"photo_id": p.id, "name": p.name, **{k: analysis.get(k) for k in ANALYSIS_FIELDS if k in analysis}})
-            multi = self.multi()
-            log.info("Multi-photo posts are %s (%s).", "on" if multi["enabled"] else "off", multi["switched_by"])
-            sets = self.photo_sets(pool) if multi["enabled"] else []
-            rng.shuffle(sets)
-            brief_sets = None
-            if sets:
-                history = self.c.state.history(limit=7)
-                brief_sets = {
-                    "max_photos_per_post": multi["max_photos"],
-                    "multi_photo_posts_in_last_7": sum(1 for h in history if h.get("photo_count", 1) > 1),
-                    "sets": [{"set_id": x.set_id, "kind": x.kind, "photo_ids": x.ids} for x in sets],
-                }
-                if self.style.wants_set:
-                    brief_sets["todays_style"] = (
-                        f"The account owner chose a {self.style.name} post today, so plan today's post as a multi-photo post "
-                        f"from one set: the cover plus 1 to {multi['max_photos'] - 1} extra photos"
-                        + (" (3, 5 or 8 extras fill a grid of 4, 6 or 9 best)" if self.style.name == "grid" else "")
-                        + ". The photos are redrawn onto the layout, so they needn't share a shape; pick ones that look good together."
-                    )
+            pool, candidates, sets, brief_sets = self._prepare_planner_pool(photos, rng)
             try:
                 style_options = self.style.options_for_planner()
                 items = self.c.ai.plan(
@@ -673,6 +868,15 @@ class Run:
                 log.warning("Attempt %d: %s", attempt + 1, last_problem)
                 redo_caption = redo_tags = True
                 continue
+            if (
+                settings.get("skip_review_for_minimal", False)
+                and plan_item.caption_mode in ("title_fragment", "field_note")
+                and not caption.quote
+                and not caption.overlay
+                and not more_photos
+            ):
+                log.info("Skipping LLM review for minimal %s post (code checks passed).", plan_item.caption_mode)
+                return caption
             if not settings.get("review", True):
                 return caption
             review = ai.review(
@@ -936,6 +1140,39 @@ def _safe_name(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", name)[:80]
 
 
+def resolve_location_id(cover_meta: dict, profile: Profile) -> str | None:
+    """Maps a public place_name to an Instagram/Facebook Page ID when configured and safe."""
+    if not cover_meta or cover_meta.get("shows_private_home"):
+        return None
+    place = str(cover_meta.get("place_name") or "").strip().lower()
+    if not place:
+        return None
+    locations = profile.instagram.get("locations") or {}
+    for name, page_id in locations.items():
+        key = str(name).strip().lower()
+        if page_id and key and key == place:
+            return str(page_id).strip()
+    for name, page_id in locations.items():
+        key = str(name).strip().lower()
+        if page_id and len(key) >= 4 and (key in place or place in key):
+            return str(page_id).strip()
+    return None
+
+
+def _pop_published_from_queue(state: ProfileState, published_id: str) -> None:
+    """Removes a newly published photo from queue.json and drops empty chapters."""
+    chapters = list((state.queue or {}).get("chapters") or [])
+    if not chapters:
+        return
+    key = photo_key(published_id)
+    updated: list[dict] = []
+    for ch in chapters:
+        items = [it for it in (ch.get("items") or []) if it.get("photo_key") != key]
+        if items:
+            updated.append({**ch, "items": items})
+    state.save_queue(updated)
+
+
 def run(profile: Profile, components: Components, *, publish: bool, today: date | None = None, drafts_dir: Path = DRAFTS_DIR) -> PostResult:
     r = Run(profile, components, today)
     if components.publisher is not None:
@@ -943,13 +1180,15 @@ def run(profile: Profile, components: Components, *, publish: bool, today: date 
     unposted, total = r.unposted()
     log.info("%d of %d photos not posted yet", len(unposted), total)
     r.analyse_new(unposted)
-    photo, plan_item = r.plan(unposted)[0]
+    photo, plan_item = r.plan(unposted, persist_queue=publish)[0]
     by_id = {p.id: p for p in unposted}
     more = [by_id[i] for i in plan_item.extra_ids]
     if more:
         log.info("Planner chose a multi-photo post of %d, cover %s: %s", 1 + len(more), photo.name, plan_item.reason)
     else:
         log.info("Planner chose %s: %s", photo.name, plan_item.reason)
+    style_cfg = profile.selection.get("style") or {}
+    max_tpl = int(style_cfg.get("max_templates_per_6", 2)) if style_cfg.get("portfolio_first", True) else None
     style, style_note = ("single", None) if r.style.plain else choose_style(
         r.style,
         photo_count=1 + len(more),
@@ -959,6 +1198,7 @@ def run(profile: Profile, components: Components, *, publish: bool, today: date 
         suggested=plan_item.style,
         popout_available=components.mask_maker is not None,
         sequence_ok=bool(more) and carousels.sequence_order([r.known_time(p) for p in [photo, *more]]) is not None,
+        max_templates_in_window=max_tpl,
     )
     if style == "popout" and (why := r.cut_out(photo)):
         style, style_note = FALLBACK, f"No pop-out today: {why}. Today's photo was set as a colour palette instead."
@@ -994,6 +1234,7 @@ def run(profile: Profile, components: Components, *, publish: bool, today: date 
         style=style,
         color_grade=color_grade,
         caption_mode=caption_mode,
+        chapter_title=plan_item.chapter_title,
     )
     result.notes.extend(r.notes)
     if style != "single":
@@ -1028,6 +1269,9 @@ def run(profile: Profile, components: Components, *, publish: bool, today: date 
         keys = [f"{profile.name}-{photo_key(p.id)[len('h:'):]}.jpg" for p in [photo, *more]]  # never the Drive ID: the repo is public
     else:
         keys = [f"{profile.name}-{photo_key(photo.id)[len('h:'):]}-{style}-{n}.jpg" for n in range(1, len(jpegs) + 1)]
+    cover_meta = r.notes_for(photo)
+    location_id = resolve_location_id(cover_meta, profile)
+    loc_kw = {"location_id": location_id} if location_id else {}
     uploaded: list[str] = []
     try:
         urls = []
@@ -1035,16 +1279,15 @@ def run(profile: Profile, components: Components, *, publish: bool, today: date 
             urls.append(components.host.upload(key, jpeg))
             uploaded.append(key)
         if len(urls) > 1:
-            media_id = components.publisher.publish_carousel(urls, caption.render(), alts)
+            media_id = components.publisher.publish_carousel(urls, caption.render(), alts, **loc_kw)
         else:
-            media_id = components.publisher.publish_image(urls[0], caption.render(), alts[0] if alts else caption.alt_text)
+            media_id = components.publisher.publish_image(urls[0], caption.render(), alts[0] if alts else caption.alt_text, **loc_kw)
     finally:
         for key in uploaded:
             try:
                 components.host.delete(key)
             except Exception:  # cleanup failure should not hide the real outcome
                 log.warning("Could not delete temporary image %s", key)
-    cover_meta = r.notes_for(photo)
     post_meta = {
         "category": cover_meta.get("category"),
         "mood": cover_meta.get("mood"),
@@ -1064,9 +1307,12 @@ def run(profile: Profile, components: Components, *, publish: bool, today: date 
         more_photo_ids=[p.id for p in more],
         color_grade=color_grade,
         caption_mode=caption_mode,
+        chapter_title=plan_item.chapter_title,
         meta=post_meta,
         **({"style": style, "look": look.name} if style != "single" and look else {}),
     )
+    if profile.selection.get("strategy") == "chapters":
+        _pop_published_from_queue(components.state, photo.id)
     result.published = True
     result.media_id = media_id
     if components.usage is not None:
@@ -1074,9 +1320,98 @@ def run(profile: Profile, components: Components, *, publish: bool, today: date 
     return result
 
 
-def plan_days(profile: Profile, components: Components, days: int, today: date | None = None) -> list[tuple[Photo, PlanItem]]:
+def plan_days(
+    profile: Profile,
+    components: Components,
+    days: int,
+    today: date | None = None,
+    *,
+    replan: bool = False,
+    persist_queue: bool = False,
+) -> list[tuple[Photo, PlanItem]]:
     """What the planner would post over the next few days. Posts nothing."""
     r = Run(profile, components, today)
     unposted, _ = r.unposted()
     r.analyse_new(unposted)
-    return r.plan(unposted, horizon=days)
+    return r.plan(unposted, horizon=days, replan=replan, persist_queue=persist_queue)
+
+
+def plan_chapters_view(
+    profile: Profile,
+    components: Components,
+    today: date | None = None,
+    *,
+    replan: bool = False,
+) -> tuple[list[dict], dict[str, Photo]]:
+    """Builds or reads the visual-chapter queue for a profile, returning serialized chapters and photo lookup."""
+    r = Run(profile, components, today)
+    unposted, _ = r.unposted()
+    r.analyse_new(unposted)
+    eligible = r.chosen_kind(r.eligible(unposted))
+    by_key = {photo_key(p.id): p for p in eligible}
+    existing = [] if replan else list((components.state.queue or {}).get("chapters") or [])
+    if not existing or not any(it.get("photo_key") in by_key for ch in existing for it in (ch.get("items") or [])):
+        r.plan(unposted, horizon=max(len(eligible), 6), replan=True, persist_queue=True)
+        existing = list((components.state.queue or {}).get("chapters") or [])
+    return existing, by_key
+
+
+def build_grid_preview(
+    profile: Profile,
+    components: Components,
+    *,
+    today: date | None = None,
+    drafts_dir: Path = DRAFTS_DIR,
+) -> Path:
+    """Renders a 3x3 Instagram profile grid contact sheet (next 3 planned + last 6 posted) locally."""
+    r = Run(profile, components, today)
+    all_photos = components.source.list_photos()
+    by_key = {photo_key(p.id): p for p in all_photos}
+    unposted, _ = r.unposted()
+    r.analyse_new(unposted)
+    planned = r.plan(unposted, horizon=3) if unposted else []
+    posted_entries = sorted(components.state.posts.items(), key=lambda kv: kv[1].get("posted_at", ""), reverse=True)[:6]
+
+    # Instagram displays newest top-left -> older bottom-right: [next[2], next[1], next[0], hist[0]..hist[5]].
+    upcoming_tiles = [
+        {"photo": p, "grade": item.color_grade or "natural", "label": f"NEXT #{idx + 1} · {p.name}"}
+        for idx, (p, item) in reversed(list(enumerate(planned)))
+    ]
+    posted_tiles = [
+        {
+            "photo": by_key.get(k),
+            "grade": post.get("color_grade") or "natural",
+            "label": f"{post.get('posted_at', '')[:10]} · {post.get('style') or 'single'}",
+        }
+        for k, post in posted_entries
+    ]
+    slots = (upcoming_tiles + posted_tiles)[:9]
+    while len(slots) < 9:
+        slots.append({"photo": None, "grade": "natural", "label": "empty"})
+
+    tile_w, tile_h, gap = 360, 450, 6
+    grid = Image.new("RGB", (3 * tile_w + 2 * gap, 3 * tile_h + 2 * gap), (255, 255, 255))
+    grading_cfg = profile.image.get("color_grading") or {}
+    intensity = float(grading_cfg.get("intensity", 0.65))
+    for i, slot in enumerate(slots):
+        col, row = i % 3, i // 3
+        x, y = col * (tile_w + gap), row * (tile_h + gap)
+        photo = slot["photo"]
+        if photo is not None:
+            try:
+                img = layouts.load_photo(r.raw_bytes(photo))
+                if slot["grade"] in COLOR_GRADES and slot["grade"] != "natural":
+                    img = apply_color_grade(img, slot["grade"], intensity=intensity)
+                tile = layouts.cover(img, (tile_w, tile_h))
+                grid.paste(tile, (x, y))
+                continue
+            except Exception as err:
+                log.warning("Could not render %s in grid preview (%s).", photo.name, err)
+        placeholder = Image.new("RGB", (tile_w, tile_h), (235, 236, 240))
+        grid.paste(placeholder, (x, y))
+
+    out_dir = drafts_dir / "grid-preview"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{profile.name}.jpg"
+    out_path.write_bytes(layouts.to_jpeg(grid, quality=92))
+    return out_path

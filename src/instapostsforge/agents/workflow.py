@@ -15,10 +15,10 @@ from pydantic import BaseModel
 
 from ..models import Caption
 from ..usage import UsageLog
-from .base import AIWorkflow, PlanItem, Review, SetPhoto
+from .base import AIWorkflow, ChapterItem, PlanItem, Review, SetPhoto
 from .clients import Image, ModelClient, Part, Text
 from .playbooks import Playbooks
-from .schemas import CaptionDraft, HashtagSet, PhotoAnalysis, Plan, ReviewResult
+from .schemas import CaptionDraft, ChapterPlan, HashtagSet, PhotoAnalysis, Plan, ReviewResult
 
 log = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
@@ -206,6 +206,61 @@ class AgentWorkflow(AIWorkflow):
                 caption_mode=p.caption_mode,
             )
             for p in result.order
+        ]
+
+    def plan_chapters(
+        self,
+        candidates: list[dict],
+        history: list[dict],
+        *,
+        today: date,
+        chapter_size: int = 6,
+        min_chapter_size: int = 3,
+        photo_sets: dict | None = None,
+        style_options: dict[str, str] | None = None,
+    ) -> list[ChapterItem]:
+        planning = self.settings.get("planning") or {}
+        brief = {
+            "today": today.isoformat(),
+            "weekday": today.strftime("%A"),
+            "chapter_size": chapter_size,
+            "min_chapter_size": min_chapter_size,
+            "unposted_photos": candidates,
+            "recent_posts_newest_first": history,
+            "photo_sets": photo_sets or "Multi-photo posts are off today: plan single photos only.",
+        }
+        if style_options:
+            brief["post_styles"] = style_options
+        result = self._ask(
+            "planner",
+            self._prompt(
+                "chapter_planner",
+                chapter_size=chapter_size,
+                min_chapter_size=min_chapter_size,
+                subject_days=planning.get("no_repeat_subject_days", 3),
+            ),
+            [Text(json.dumps(brief, ensure_ascii=False, indent=1))],
+            ChapterPlan,
+        )
+        return [
+            ChapterItem(
+                title=ch.title,
+                color_grade=ch.color_grade,
+                items=[
+                    PlanItem(
+                        p.photo_id,
+                        p.reason,
+                        p.angle,
+                        list(p.extra_photo_ids),
+                        p.style if style_options and p.style in style_options else None,
+                        color_grade=p.color_grade or ch.color_grade,
+                        caption_mode=p.caption_mode,
+                        chapter_title=ch.title,
+                    )
+                    for p in ch.photos
+                ],
+            )
+            for ch in result.chapters
         ]
 
     @staticmethod

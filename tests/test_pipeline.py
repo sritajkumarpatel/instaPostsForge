@@ -174,3 +174,63 @@ def test_state_never_stores_raw_photo_ids(tmp_path, ten_photos):
     for name in ("posts.json", "catalog.json"):  # keys only: in these fakes the file name equals the ID
         assert all(key.startswith("h:") for key in json.loads((old / name).read_text()))
     assert not any(pid.split(".")[0] in key for key in c.host.uploaded for pid in ten_photos)
+
+
+def test_chapters_persist_queue_without_raw_ids_and_location_tag(tmp_path, ten_photos):
+    import json
+    from instapostsforge.agents import ChapterItem, PlanItem
+    from instapostsforge.state import ProfileState
+
+    chapters = [
+        ChapterItem(
+            title="Walks in Cubbon",
+            color_grade="portra_warm",
+            items=[
+                PlanItem("p0.jpg", "opening frame", "trees", style="single", caption_mode="title_fragment"),
+                PlanItem("p1.jpg", "second frame", "bench", style="single", caption_mode="field_note"),
+                PlanItem("p2.jpg", "third frame", "shadow", style="single", caption_mode="dry_one_liner"),
+            ],
+        )
+    ]
+    analyses = {
+        "p0.jpg": {"place_name": "Cubbon Park", "shows_private_home": False, "shot_style": "wide_vista", "category": "landscape", "mood": "calm"},
+        "p1.jpg": {"place_name": "Cubbon Park", "shows_private_home": True, "shot_style": "street_candid", "category": "street", "mood": "nostalgic"},
+        "p2.jpg": {"place_name": "Lalbagh", "shows_private_home": False, "shot_style": "macro_closeup", "category": "macro", "mood": "calm"},
+    }
+    profile = make_profile(
+        selection={"strategy": "chapters", "chapters": {"size": 3, "min_size": 3}, "style": {"name": "any", "any_styles": ["single", "mat"]}},
+        image={"min_ratio": 0.8, "max_ratio": 1.91, "color_grading": {"enabled": True, "intensity": 0.65}},
+        instagram={"locations": {"Cubbon Park": "11223344", "Lalbagh": "55667788"}},
+    )
+    ai = FakeAI(chapters=chapters, analyses=analyses)
+    c1 = components(tmp_path, ten_photos, ai)
+    res1 = pipeline.run(profile, c1, publish=True)
+    assert res1.chapter_title == "Walks in Cubbon"
+    assert res1.color_grade == "portra_warm"
+    assert c1.publisher.locations == ["11223344"]
+
+    q_path = tmp_path / "state" / "test" / "queue.json"
+    assert q_path.exists()
+    q_text = q_path.read_text()
+    assert not any(pid in q_text for pid in ten_photos)
+    q_data = json.loads(q_text)
+    assert len(q_data["chapters"][0]["items"]) == 2  # p0 popped after publish
+
+    c2 = components(tmp_path, ten_photos, FakeAI(analyses=analyses))
+    res2 = pipeline.run(profile, c2, publish=True)
+    assert res2.chapter_title == "Walks in Cubbon"
+    assert c2.publisher.locations == [None]  # suppressed because p1 has shows_private_home=True
+    assert ProfileState("test", tmp_path / "state").history()[0]["chapter_title"] == "Walks in Cubbon"
+
+
+def test_grid_preview_creates_3x3_jpeg(tmp_path, ten_photos):
+    from PIL import Image
+
+    c1 = components(tmp_path, ten_photos, FakeAI())
+    pipeline.run(make_profile(), c1, publish=True)
+    c2 = components(tmp_path, ten_photos, FakeAI(), publish=False)
+    out = pipeline.build_grid_preview(make_profile(), c2, drafts_dir=tmp_path / "drafts")
+    assert out.exists() and out.name == "test.jpg"
+    with Image.open(out) as im:
+        assert im.format == "JPEG"
+        assert im.size == (1092, 1362)

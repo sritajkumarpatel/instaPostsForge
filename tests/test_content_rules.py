@@ -342,3 +342,39 @@ def test_devotional_and_food_rules_protect_colors_and_mode():
     )
     assert grade != "schaller_mono"
     assert resolve_caption_mode({"category": "event", "is_devotional": True}, [], photo_id="durga.jpg", planned_mode="dry_one_liner") == "devotional"
+
+
+def test_three_column_grid_row_neighbor_check(tmp_path, distinct_jpeg):
+    from instapostsforge.agents import PlanItem
+    from instapostsforge.models import Photo
+    from instapostsforge.state import ProfileState
+
+    files = {f"p{i}.jpg": distinct_jpeg(i) for i in range(6)}
+    analyses = {
+        "p0.jpg": {"category": "street", "mood": "calm", "shot_style": "street_candid", "main_subject": "lane"},
+        "p1.jpg": {"category": "city", "mood": "joyful", "shot_style": "architecture_geometry", "main_subject": "arch"},
+        "p2.jpg": {"category": "macro", "mood": "nostalgic", "shot_style": "macro_closeup", "main_subject": "leaf"},
+        "p3.jpg": {"category": "sky", "mood": "dramatic", "shot_style": "macro_closeup", "main_subject": "cloud"},
+        "p4.jpg": {"category": "landscape", "mood": "calm", "shot_style": "wide_vista", "main_subject": "hill"},
+    }
+    state = ProfileState("test", tmp_path / "state")
+    for idx, pid in enumerate(("p2.jpg", "p1.jpg", "p0.jpg")):  # oldest -> newest so history[2] == p2.jpg (macro_closeup)
+        state.record_post(pid, photo_name=pid, media_id=f"m{idx}", caption="c", hashtags=["#a"], plan_reason="r", meta=analyses[pid])
+    profile = make_profile(ai={"hashtags": {"min": 3, "max": 5}, "planning": {"no_repeat_shot_style": True}})
+    order = [(Photo(id=pid, name=pid), PlanItem(pid, "r", "a")) for pid in ("p3.jpg", "p4.jpg")]
+    r = pipeline.Run(profile, components(tmp_path, files, FakeAI()), date(2026, 12, 9))
+    for pid, meta in analyses.items():
+        r.c.state.save_analysis(pid, pid, meta)
+    assert r.c.state.history()[2]["shot_style"] == "macro_closeup"
+    picked = r.keep_variety(order, 1)
+    assert picked[0][0].id == "p4.jpg"  # p3 matches history[2]'s macro_closeup, so p4 moved up
+
+
+def test_skip_review_for_minimal_posts(tmp_path, distinct_jpeg, monkeypatch):
+    monkeypatch.setenv("POST_STYLE", "single")
+    files = {"a.jpg": distinct_jpeg(1)}
+    ai = FakeAI(captions=["quiet street at six."])
+    profile = make_profile(ai={"hashtags": {"min": 3, "max": 5}, "review": True, "skip_review_for_minimal": True, "caption_modes": ["title_fragment"]})
+    result = pipeline.run(profile, components(tmp_path, files, ai), publish=True, today=date(2026, 12, 9))
+    assert result.caption_mode == "title_fragment"
+    assert ai.calls["review"] == []

@@ -215,3 +215,36 @@ def test_caption_writer_and_reviewer_receive_caption_mode():
     assert "black-and-white monochrome" in msgs.calls[0]["parts"][-1].text
     assert "title_fragment" in msgs.calls[1]["system"]
     assert "$" not in msgs.calls[0]["system"] and "$" not in msgs.calls[1]["system"]
+
+
+def test_chapter_planner_loads_and_returns_chapters():
+    from instapostsforge.agents.schemas import ChapterPlan, PlannedChapter
+    from instapostsforge.styles import STYLE_GUIDE
+
+    prompt = load_prompt("chapter_planner")
+    assert len(prompt) > 100 and "Visual Chapters" in prompt and "color_grade" in prompt
+    plan = ChapterPlan(
+        chapters=[
+            PlannedChapter(
+                title="Monsoon Blues",
+                color_grade="tucker_matte",
+                photos=[
+                    PlannedPhoto(photo_id="p1", reason="opening frame", angle="rain light", style="single", caption_mode="title_fragment"),
+                    PlannedPhoto(photo_id="p2", reason="close study", angle="leaf drops", style="poster", caption_mode="field_note"),
+                ],
+            )
+        ]
+    )
+    wf, msgs = workflow(plan)
+    chapters = wf.plan_chapters(
+        [{"photo_id": "p1"}, {"photo_id": "p2"}],
+        [],
+        today=date(2026, 12, 9),
+        style_options={k: STYLE_GUIDE[k] for k in ("single", "mat", "palette")},
+    )
+    assert len(chapters) == 1
+    assert chapters[0].title == "Monsoon Blues"
+    assert chapters[0].color_grade == "tucker_matte"
+    assert [it.style for it in chapters[0].items] == ["single", None]
+    assert all(it.chapter_title == "Monsoon Blues" and it.color_grade == "tucker_matte" for it in chapters[0].items)
+    assert msgs.calls[0]["schema"] is ChapterPlan

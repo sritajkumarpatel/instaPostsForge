@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import threading
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,10 +44,12 @@ def _now() -> str:
 class ProfileState:
     def __init__(self, profile: str, state_dir: Path = DEFAULT_STATE_DIR):
         self.dir = state_dir / profile
+        self._lock = threading.Lock()
         # Older state files used raw IDs; they are re-keyed here and saved hashed on the next write.
         self.posts: dict = _hash_keys(self._load("posts.json"))
         self.catalog: dict = _hash_keys(self._load("catalog.json"))
         self.insights: dict = self._load("insights.json")
+        self.queue: dict = self._load("queue.json")
 
     def _load(self, name: str) -> dict:
         path = self.dir / name
@@ -96,6 +99,7 @@ class ProfileState:
                     "look": post.get("look"),
                     "color_grade": post.get("color_grade"),
                     "caption_mode": post.get("caption_mode"),
+                    "chapter_title": post.get("chapter_title"),
                     "hashtags": post.get("hashtags", []),
                     "results": self.insights.get(post.get("media_id", ""), {}).get("metrics"),
                 }
@@ -147,6 +151,7 @@ class ProfileState:
         look: str | None = None,
         color_grade: str | None = None,
         caption_mode: str | None = None,
+        chapter_title: str | None = None,
         meta: dict | None = None,
     ) -> None:
         entry: dict = {
@@ -167,6 +172,8 @@ class ProfileState:
             entry["color_grade"] = color_grade
         if caption_mode:
             entry["caption_mode"] = caption_mode
+        if chapter_title:
+            entry["chapter_title"] = chapter_title
         clean_meta = {k: v for k, v in (meta or {}).items() if v not in (None, "", [])}
         if clean_meta:
             entry["meta"] = clean_meta
@@ -193,8 +200,46 @@ class ProfileState:
         entry = {"name": photo_name, "analysis": analysis, "analysed_at": _now()}
         if fingerprint:
             entry["fingerprint"] = fingerprint
-        self.catalog[photo_key(photo_id)] = entry
-        self._save("catalog.json", self.catalog)
+        with self._lock:
+            self.catalog[photo_key(photo_id)] = entry
+            self._save("catalog.json", self.catalog)
+
+    # --- chapter queue -----------------------------------------------------
+
+    def save_queue(self, chapters: list[dict]) -> None:
+        """Persists planned visual chapters using hashed photo keys only (safe for public repos)."""
+        cleaned = []
+        for ch in chapters:
+            items = []
+            for item in ch.get("items") or []:
+                pid = item.get("photo_key") or item.get("photo_id")
+                if not pid:
+                    continue
+                items.append(
+                    {
+                        "photo_key": photo_key(pid),
+                        "extra_keys": [photo_key(x) for x in (item.get("extra_keys") or item.get("extra_ids") or [])],
+                        "style": item.get("style"),
+                        "caption_mode": item.get("caption_mode"),
+                        "color_grade": item.get("color_grade") or ch.get("color_grade"),
+                        "angle": item.get("angle", ""),
+                        "reason": item.get("reason", ""),
+                    }
+                )
+            if items:
+                cleaned.append(
+                    {
+                        "title": ch.get("title") or "Curated Chapter",
+                        "color_grade": ch.get("color_grade") or "natural",
+                        "items": items,
+                    }
+                )
+        self.queue = {"chapters": cleaned, "updated_at": _now()} if cleaned else {}
+        self._save("queue.json", self.queue)
+
+    def clear_queue(self) -> None:
+        self.queue = {}
+        self._save("queue.json", self.queue)
 
     def recent_fingerprints(self, days: int) -> list[str]:
         """Fingerprints of photos posted in the last `days` days."""
@@ -230,7 +275,7 @@ def reset_state(profile: str, *, keep_catalog: bool = False, state_dir: Path = D
     """
     folder = state_dir / profile
     folder.mkdir(parents=True, exist_ok=True)
-    names = ["posts.json", "insights.json"] + ([] if keep_catalog else ["catalog.json"])
+    names = ["posts.json", "insights.json", "queue.json"] + ([] if keep_catalog else ["catalog.json"])
     for name in names:
         (folder / name).write_text("{}\n", encoding="utf-8")
     cleared = list(names)

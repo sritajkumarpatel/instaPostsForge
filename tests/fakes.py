@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from instapostsforge.agents import AIWorkflow, PlanItem, Review
+from instapostsforge.agents import AIWorkflow, ChapterItem, PlanItem, Review
 from instapostsforge.hosting import ImageHost
 from instapostsforge.models import Caption, Photo
 from instapostsforge.publishers import Publisher
@@ -25,7 +25,7 @@ class FakeSource(PhotoSource):
 class FakeAI(AIWorkflow):
     """Scripted answers; records what each agent was asked."""
 
-    def __init__(self, *, plan_order=None, captions=None, tag_sets=None, reviews=None, fail=(), analyses=None, quotes=None, extras=None, overlays=None, styles=None):
+    def __init__(self, *, plan_order=None, captions=None, tag_sets=None, reviews=None, fail=(), analyses=None, quotes=None, extras=None, overlays=None, styles=None, chapters=None):
         self.styles = styles or {}  # photo ID -> the post style the planner picks for it
         self.overlays = list(overlays or [])  # text for styled images, one dict per caption written
         self.plan_order = plan_order
@@ -36,7 +36,8 @@ class FakeAI(AIWorkflow):
         self.fail = set(fail)
         self.analyses = analyses or {}
         self.quotes = list(quotes or [])
-        self.calls: dict[str, list] = {"analyze": [], "plan": [], "caption": [], "tags": [], "review": []}
+        self.chapters = list(chapters) if chapters is not None else None
+        self.calls: dict[str, list] = {"analyze": [], "plan": [], "plan_chapters": [], "caption": [], "tags": [], "review": []}
 
     def analyze(self, image_jpeg, *, photo_name):
         self.calls["analyze"].append(photo_name)
@@ -60,6 +61,23 @@ class FakeAI(AIWorkflow):
         default = [c["photo_id"] for c in sorted(candidates, key=lambda c: (-c.get("quality_score", 0), c["photo_id"]))]
         order = self.plan_order or default
         return [PlanItem(pid, f"because {pid}", f"angle for {pid}", list(self.extras.get(pid, [])), self.styles.get(pid)) for pid in order]
+
+    def plan_chapters(self, candidates, history, *, today, chapter_size=6, min_size=3, max_templates=2, photo_sets=None, style_options=None):
+        self.calls["plan_chapters"].append({"candidates": candidates, "history": history, "chapter_size": chapter_size, "min_size": min_size, "max_templates": max_templates, "style_options": style_options})
+        if "plan_chapters" in self.fail:
+            raise RuntimeError("chapter planner down")
+        if self.chapters is not None:
+            return list(self.chapters)
+        return super().plan_chapters(
+            candidates,
+            history,
+            today=today,
+            chapter_size=chapter_size,
+            min_size=min_size,
+            max_templates=max_templates,
+            photo_sets=photo_sets,
+            style_options=style_options,
+        )
 
     def write_caption(self, image_jpeg, *, analysis, angle, recent_captions, top_captions, feedback="", more_photos=None, style_brief="", caption_mode=None):
         self.calls["caption"].append(
@@ -109,17 +127,20 @@ class FakeHost(ImageHost):
 class FakePublisher(Publisher):
     def __init__(self, insights=None):
         self.posts = []
+        self.locations = []
         self.insights = insights or {}
         self.counter = 0
 
-    def publish_image(self, image_url, caption, alt_text=None):
+    def publish_image(self, image_url, caption, alt_text=None, *, location_id=None):
         self.counter += 1
         self.posts.append((image_url, caption, alt_text))
+        self.locations.append(location_id)
         return f"media-{self.counter}"
 
-    def publish_carousel(self, image_urls, caption, alt_texts=None):
+    def publish_carousel(self, image_urls, caption, alt_texts=None, *, location_id=None):
         self.counter += 1
         self.posts.append((list(image_urls), caption, list(alt_texts or [])))
+        self.locations.append(location_id)
         return f"media-{self.counter}"
 
     def fetch_insights(self, media_id, metrics):

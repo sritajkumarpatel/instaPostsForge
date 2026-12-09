@@ -113,15 +113,32 @@ class InstagramPublisher(Publisher):
                 out[item["name"]] = value
         return out
 
-    def publish_image(self, image_url: str, caption: str, alt_text: str | None = None) -> str:
+    def _create_media_container(self, path: str, params: dict, location_id: str | None = None) -> str:
+        payload = {**params, "location_id": location_id} if location_id else params
+        try:
+            return self._call("POST", path, **payload)["id"]
+        except PublishError as err:
+            if not location_id or "location" not in str(err).lower():
+                raise
+            log.warning("Instagram rejected location_id %s (%s); retrying without location tag.", location_id, err)
+            return self._call("POST", path, **params)["id"]
+
+    def publish_image(self, image_url: str, caption: str, alt_text: str | None = None, *, location_id: str | None = None) -> str:
         params = {"image_url": image_url, "caption": caption}
         if alt_text:
             params["alt_text"] = alt_text
-        container_id = self._call("POST", f"{self.user_id}/media", **params)["id"]
+        container_id = self._create_media_container(f"{self.user_id}/media", params, location_id=location_id)
         self._wait_until_ready(container_id)
         return self._publish(self.user_id, container_id, caption)
 
-    def publish_carousel(self, image_urls: list[str], caption: str, alt_texts: list[str | None] | None = None) -> str:
+    def publish_carousel(
+        self,
+        image_urls: list[str],
+        caption: str,
+        alt_texts: list[str | None] | None = None,
+        *,
+        location_id: str | None = None,
+    ) -> str:
         """One container per photo, then a carousel container that holds them, then publish.
 
         Docs: https://developers.facebook.com/docs/instagram-platform/content-publishing#carousel-posts"""
@@ -141,9 +158,11 @@ class InstagramPublisher(Publisher):
                 child = self._call("POST", f"{user_id}/media", **params)  # alt text not accepted on carousel items
             self._wait_until_ready(child["id"])
             children.append(child["id"])
-        container_id = self._call(
-            "POST", f"{user_id}/media", media_type="CAROUSEL", children=",".join(children), caption=caption
-        )["id"]
+        container_id = self._create_media_container(
+            f"{user_id}/media",
+            {"media_type": "CAROUSEL", "children": ",".join(children), "caption": caption},
+            location_id=location_id,
+        )
         self._wait_until_ready(container_id)
         return self._publish(user_id, container_id, caption)
 

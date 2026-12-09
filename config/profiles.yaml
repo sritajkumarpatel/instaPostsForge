@@ -73,17 +73,24 @@ defaults:
     max_caption_chars: 2200
     max_caption_text_chars: 150   # caption text alone (no quote or tags); code drops body sentences past this
     review: true              # the reviewer checks every post before it goes out
+    skip_review_for_minimal: true  # skip LLM reviewer on plain title_fragment / field_note posts that pass code checks
     max_revisions: 2          # how many times the reviewer may send a post back
     on_review_reject: skip_if_serious  # after the last revision: skip_if_serious (skip only for accuracy, quote or safety;
                                        # post the best draft for style notes) | skip (any concern) | post (always post)
     max_new_analyses_per_run: 20
     extra_instructions: ""    # optional, anything the AI should always keep in mind
   selection:
-    strategy: ai_planner      # ai_planner | random | ordered
+    strategy: chapters        # chapters | ai_planner | random | ordered
+    chapters:
+      size: 6                 # 2 rows of 3 on the Instagram grid per cohesive chapter
+      min_size: 3             # 1 row fallback when fewer photos fit
+      max_templates_per_chapter: 2
+      allow_festival_interrupt: true
     when_exhausted: stop      # stop (fail and ask for more photos) | recycle (start over)
     max_candidates: 60
     # Content rules, enforced in code whatever the AI says.
-    min_quality: 4            # photos scoring lower are used only when nothing better is left
+    min_quality: 6            # photos scoring lower are used only when nothing better is left
+    skip_if_below_quality: false
     skip_screenshots: true    # never post screenshots, memes or photos of documents
     allow_children: false     # photos where a child is visible are skipped unless true
     skip_sensitive_topics: true  # never post photos of political rallies, protests, the armed forces or communal messages
@@ -121,7 +128,9 @@ defaults:
     # repository variables) override name, mood and category for a run.
     style:
       name: any
-      any_styles: [palette, details, film, mat, ambient_blur, panorama, notes, popout, grid, story, contact_sheet, seamless, sequence]   # what "any" chooses from; add single to allow plain posts too
+      any_styles: [single, palette, details, film, mat, ambient_blur, panorama, notes, popout, grid, story, contact_sheet, seamless, sequence]
+      portfolio_first: true
+      max_templates_per_6: 2
       mood: ""                # only photos of this mood today: calm, joyful, energetic, nostalgic, dramatic, romantic, playful, awe
       category: ""            # only photos of this category (genre) today: landscape, street, food, animals, macro, ...
       # The look on top of the style, chosen by code from the photo's mood and category (no AI call),
@@ -172,6 +181,7 @@ defaults:
   instagram:
     api_version: v23.0
     insight_metrics: reach,likes,comments,saved,shares
+    locations: {}             # optional map: place_name (lowercase) -> Meta/Facebook Page ID for Instagram location_id tagging
 
 profiles:
   main:

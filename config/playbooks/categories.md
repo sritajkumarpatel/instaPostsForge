@@ -8,7 +8,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: weather, light, elevation, or stillness—never generic praise.
 - Quote: omit unless explicitly configured.
-- Tags: #landscapephotography #mountainview #monsoonclouds #westernghats #naturelovers
+- Tags: #westernghatsphotography #karnatakaphotography #monsoonclouds #mistyhill #indianlandscapes
 - Good (title_fragment): "monsoon layers, early morning."
 - Good (micro_story): "The fog lifted for four minutes, then closed back in."
 - Bad: "Stunning view! Where do you go when you need a view like this?"
@@ -17,7 +17,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: the exact time, light shift, or silhouette.
 - Quote: omit.
-- Tags: #sunsetphotography #goldenhour #skylovers #eveningsky #cloudscape
+- Tags: #eveningsky #monsoonsky #dusklight #cloudscape #bengalurusky
 - Good (field_note): "6:42 pm, right before the rain washed the colour out."
 - Good (title_fragment): "last light over the terrace."
 - Bad: "Beautiful sunset vibes! Sunrise person or sunset person?"
@@ -26,7 +26,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: geometry, light hitting stone/concrete, a pattern people walk past.
 - Quote: omit.
-- Tags: #architecturephotography #urbanexplorer #lookingup #streetgeometry #symmetry
+- Tags: #architecturaldetail #indianarchitecture #shadowgeometry #urbanframes #heritagebuildings
 - Good (title_fragment): "balconies in morning shadow."
 - Good (field_note): "Twenty minutes waiting for the shadow line to hit the steps."
 - Bad: "City life! Which building in your city do you always look up at?"
@@ -35,7 +35,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: timing, sound, or a quiet human moment. Never name or describe strangers.
 - Quote: omit.
-- Tags: #streetphotography #everydaylife #streetlife #candidmoments #indiastreets
+- Tags: #indiastreetphotography #streetstorytelling #rawstreets #candidstreet #bengalurustreets
 - Good (field_note): "Tea stall lit up before the streetlamps went off."
 - Good (title_fragment): "in transit."
 - Bad: "Random people on the street! What's the first sound on your street?"
@@ -44,7 +44,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: the atmosphere of the moment, never looks, age, or body.
 - Quote: omit.
-- Tags: #portraitphotography #candidportrait #naturallight #storytelling #portraitmood
+- Tags: #candidportrait #availablelight #storytellingportrait #realmoments #humanframe
 - Good (micro_story): "Right between the second and third joke, everyone stopped looking at the lens."
 - Bad: "Looking great! Who makes you laugh like this?"
 
@@ -52,7 +52,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: crunch, steam, spice, or table timing—keep it brief.
 - Quote: never.
-- Tags: #foodphotography #streetfood #indianfood #masaladosa #foodstories
+- Tags: #southindianfood #bengalurufoodie #streetfoodindia #masaladosa #chaiandstories
 - Good (dry_one_liner): "Chutney finished before the frame was even in focus."
 - Bad: "Yummy food! Where do you get your favourite dosa?"
 
@@ -60,7 +60,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: personality, posture, or small mischief, understated and light.
 - Quote: never.
-- Tags: #catsofinstagram #straydogs #animalphotography #wildlifeindia #petportrait
+- Tags: #indianwildlife #banerghatta #streetdogs #animalbehaviour #furryfriendsofindia
 - Good (dry_one_liner): "Guarding this step for three years. Toll is still chin scratches."
 - Bad: "Cute dog! Does your street have a guard like this?"
 
@@ -68,7 +68,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: scale, texture, or what is hiding in plain sight.
 - Quote: omit.
-- Tags: #macrophotography #dewdrops #texture #closeupshot #tinyworld
+- Tags: #macroverse #dewdrops #monsoonflora #tinyworld #macrodetails
 - Good (title_fragment): "rain on a single leaf."
 - Good (field_note): "Smaller than a grain of rice, holding the whole garden upside down."
 - Bad: "Close up shot! What did you see first?"
@@ -77,7 +77,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: stillness, artificial light against dark, late hours.
 - Quote: omit.
-- Tags: #nightphotography #astrophotography #citylightsatnight #afterdark #lowlight
+- Tags: #nightstreet #bluehourphotography #afterdark #sodiumlight #bengalurunights
 - Good (field_note): "2:10 am, generator off, sky finally clear."
 - Bad: "Night vibes! Where have you seen the clearest night sky?"
 
@@ -85,7 +85,7 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: one concrete sensory detail or roadside stop, never an itinerary.
 - Quote: omit.
-- Tags: #travelphotography #roadtrip #travelstories #slowtravel #karnataka
+- Tags: #slowtravelindia #karnatakatourism #roadtrippingindia #highwaystories #westernghats
 - Good (field_note): "Roadside chai at a bend with no name."
 - Good (micro_story): "Two hours past the pass, nobody was in a hurry to get back on the bus."
 - Bad: "Day 3 of my trip! Any stops you'd go back for?"
@@ -104,6 +104,6 @@ Captions follow the chosen `caption_mode` (`title_fragment`, `field_note`, `dry_
 
 - Focus: shape, shadow, colour field, or one sparse phrase.
 - Quote: omit.
-- Tags: #minimalphotography #abstractphotography #shadowplay #colourblocking #lessismore
+- Tags: #minimalframes #abstractshadows #colourfield #quietframe #geometryinlife
 - Good (title_fragment): "blue wall, one shadow."
 - Bad: "Abstract art photo."

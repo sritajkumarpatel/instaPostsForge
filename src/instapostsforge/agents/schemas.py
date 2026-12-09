@@ -120,6 +120,16 @@ class Plan(BaseModel):
     order: list[PlannedPhoto]
 
 
+class PlannedChapter(BaseModel):
+    title: str = Field(description="Short 2-5 word visual theme for this chapter, e.g. Monsoon Mist, City After Dark.")
+    color_grade: ColorGrade = Field(description="Cohesive colour grade shared across this 3- or 6-post chapter.")
+    photos: list[PlannedPhoto] = Field(description="Ordered photos in this chapter (ideally 6, or 3 as fallback), alternating shot_style and style.")
+
+
+class ChapterPlan(BaseModel):
+    chapters: list[PlannedChapter]
+
+
 class CaptionDraft(BaseModel):
     caption: str = Field(description="Caption text without hashtags; opens with a short hook line.")
     quote: str | None = None

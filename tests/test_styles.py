@@ -327,3 +327,21 @@ def test_style_window_avoids_four_recent_styles():
     for day in range(1, 15):
         chosen, _ = choose_style(request, photo_count=1, cover={"mood": "calm", "category": "landscape"}, today=date(2026, 11, day), recent_styles=recent)
         assert chosen not in recent
+
+
+def test_portfolio_first_caps_template_styles():
+    from instapostsforge.styles import TEMPLATE_STYLES
+
+    request = StyleRequest("any", any_styles=["single", "mat", "ambient_blur", "palette", "film", "details"])
+    recent = ["palette", "film", "single", "mat", "single"]
+    for day in range(1, 12):
+        chosen, _ = choose_style(
+            request,
+            photo_count=1,
+            cover={"mood": "calm", "category": "street"},
+            today=date(2026, 12, day),
+            recent_styles=recent,
+            suggested="details",
+            max_templates_in_window=2,
+        )
+        assert chosen not in TEMPLATE_STYLES

@@ -65,6 +65,8 @@ RETIRED = {"poster", "gallery"}  # styles that no longer exist; a config naming 
 MULTI_STYLES = {"grid": 9, "story": 9, "contact_sheet": 9, "seamless": 4, "sequence": 8}
 SET_MINIMUM = {"grid": 3, "story": 2, "contact_sheet": 3, "seamless": 2, "sequence": 3}
 SINGLE_STYLES = ("palette", "details", "film", "mat", "ambient_blur", "panorama", "notes", "popout")  # hold exactly one photo
+PHOTO_FIRST_STYLES = frozenset({"single", "mat", "ambient_blur", "panorama", "story", "sequence"})
+TEMPLATE_STYLES = frozenset({"palette", "details", "film", "notes", "popout", "contact_sheet", "grid", "seamless"})
 GRID_SIZES = (9, 6, 4, 3, 2)  # how many photos a grid can hold; others are trimmed to the next size down
 PANORAMA_MIN_SHAPE = 1.5  # width:height a photo needs to make at least two joined slides
 OFF = {"", "any", "all", "auto", "none", "variable"}  # "no filter" for mood and category
@@ -296,6 +298,7 @@ def choose_style(
     suggested: str | None = None,
     popout_available: bool = False,
     sequence_ok: bool = True,
+    max_templates_in_window: int | None = None,
 ) -> tuple[str, str | None]:
     """The style today's post is drawn in, given the photos the planner chose, and a note when the
     requested style couldn't be used. With "any", the planner's suggestion wins when it is allowed,
@@ -315,19 +318,41 @@ def choose_style(
             allowed.remove("details")
         if "sequence" in allowed and not sequence_ok:  # the photos weren't taken minutes apart
             allowed.remove("sequence")
-        # Turn down planner repeats within the last 2 posts when alternatives exist.
-        if suggested in allowed and fits(suggested, photo_count, wide) and suggested not in recent[:2]:
+        template_cap_hit = (
+            max_templates_in_window is not None
+            and sum(1 for s in recent[:6] if s in TEMPLATE_STYLES) >= max_templates_in_window
+            and any(s in PHOTO_FIRST_STYLES and fits(s, photo_count, wide) for s in allowed)
+        )
+        # Turn down planner repeats within the last 2 posts (or template overuse) when alternatives exist.
+        if (
+            suggested in allowed
+            and fits(suggested, photo_count, wide)
+            and suggested not in recent[:2]
+            and not (template_cap_hit and suggested in TEMPLATE_STYLES)
+        ):
             return suggested, None
         if photo_count > 1:
             options = [s for s in MULTI_STYLES if s in allowed and photo_count >= SET_MINIMUM[s]]
             options = options or (["single"] if "single" in allowed else [])
             if not options:  # no set style allowed: the cover alone, in a single-photo style
-                return choose_style(request, photo_count=1, cover=cover, today=today, recent_styles=recent, popout_available=popout_available)
+                return choose_style(
+                    request,
+                    photo_count=1,
+                    cover=cover,
+                    today=today,
+                    recent_styles=recent,
+                    popout_available=popout_available,
+                    max_templates_in_window=max_templates_in_window,
+                )
         else:
             suits = MOOD_STYLES.get(cover.get("mood") or "", ("palette",))
             notes_fit = ("notes",) if cover.get("category") in NOTES_CATEGORIES else ()
             options = [s for s in (*suits, *notes_fit, "mat", "ambient_blur", "details", "film", "palette", "single") if s in allowed and (s != "panorama" or wide)]
             options = list(dict.fromkeys(options))
+        if template_cap_hit:
+            photo_only = [s for s in options if s in PHOTO_FIRST_STYLES]
+            if photo_only:
+                options = photo_only
         # Avoid up to the last 4 styles first, then relax to 2, then 1 so feeds don't cycle 2-3 looks endlessly.
         fresh = (
             [s for s in options if s not in recent[:4]]

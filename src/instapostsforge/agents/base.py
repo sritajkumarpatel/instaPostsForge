@@ -18,6 +18,14 @@ class PlanItem:
     style: str | None = None  # the post style the planner chose, when the style is "any" (styles.py)
     color_grade: str | None = None
     caption_mode: str | None = None
+    chapter_title: str | None = None
+
+
+@dataclass
+class ChapterItem:
+    title: str
+    color_grade: str
+    items: list[PlanItem]
 
 
 @dataclass
@@ -54,6 +62,33 @@ class AIWorkflow(ABC):
         """Planner: orders unposted photos for the coming days. The first item is today's post.
         When photo_sets is given, an item may instead be 2 or more photos of one set, posted together.
         When style_options is given, each item also names the post style to draw it in."""
+
+    def plan_chapters(
+        self,
+        candidates: list[dict],
+        history: list[dict],
+        *,
+        today: date,
+        chapter_size: int = 6,
+        min_chapter_size: int = 3,
+        photo_sets: dict | None = None,
+        style_options: dict[str, str] | None = None,
+    ) -> list[ChapterItem]:
+        """Optional batch planner: groups candidates into 6-post (or 3-post) grid chapters."""
+        items = self.plan(
+            candidates,
+            history,
+            today=today,
+            horizon=min(len(candidates), chapter_size * 2),
+            photo_sets=photo_sets,
+            style_options=style_options,
+        )
+        chapters = []
+        for i in range(0, len(items), chapter_size):
+            chunk = items[i : i + chapter_size]
+            if len(chunk) >= min_chapter_size or not chapters:
+                chapters.append(ChapterItem(title=f"Chapter {len(chapters) + 1}", color_grade=chunk[0].color_grade or "natural", items=chunk))
+        return chapters
 
     @abstractmethod
     def write_caption(

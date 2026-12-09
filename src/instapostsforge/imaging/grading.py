@@ -247,6 +247,7 @@ def resolve_color_grade(
     post_style: str = "single",
     planned_grade: str | None = None,
     grading_cfg: dict | None = None,
+    lock_planned: bool = False,
 ) -> str:
     """Chooses a non-repeating colour grade suited to the photo's category and post style."""
     cfg = grading_cfg or {}
@@ -258,7 +259,7 @@ def resolve_color_grade(
         disallowed.add("schaller_mono")
     allowed = tuple(g for g in (cfg.get("presets") or COLOR_GRADES) if g in COLOR_GRADES) or COLOR_GRADES
     recent = [h.get("color_grade") for h in history]
-    if planned_grade in allowed and planned_grade not in disallowed and planned_grade not in recent[:2]:
+    if planned_grade in allowed and planned_grade not in disallowed and (lock_planned or planned_grade not in recent[:2]):
         return planned_grade
     preferred = tuple(
         g for g in GRADE_AFFINITY_BY_CATEGORY.get(category, allowed) if g in allowed and g not in disallowed

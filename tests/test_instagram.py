@@ -203,3 +203,23 @@ def test_other_publish_errors_are_not_tried_again():
     with pytest.raises(PublishError, match="Fatal"):
         publisher.publish_image("https://x/img.jpg", "hello")
     assert sum(1 for c in session.calls if c[1][-1] == "media_publish") == 1
+
+
+def test_publish_with_location_id_and_fallback():
+    session = FakeSession([
+        {"error": {"message": "Invalid location parameter", "code": 100}},
+        {"id": "c1"}, {"status_code": "FINISHED"}, {"id": "m1"},
+    ])
+    publisher = InstagramPublisher(SETTINGS, session=session, sleep=lambda s: None)
+    assert publisher.publish_image("https://x/img.jpg", "hello", location_id="bad_loc") == "m1"
+    assert session.calls[0][2]["location_id"] == "bad_loc"
+    assert "location_id" not in session.calls[1][2]
+
+    car_session = FakeSession([
+        {"id": "k1"}, {"status_code": "FINISHED"},
+        {"id": "k2"}, {"status_code": "FINISHED"},
+        {"id": "car"}, {"status_code": "FINISHED"}, {"id": "m2"},
+    ])
+    car_pub = InstagramPublisher(SETTINGS, session=car_session, sleep=lambda s: None)
+    assert car_pub.publish_carousel(["https://x/1.jpg", "https://x/2.jpg"], "hi", location_id="778899") == "m2"
+    assert car_session.calls[4][2]["location_id"] == "778899"

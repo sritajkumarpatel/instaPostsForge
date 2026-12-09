@@ -67,6 +67,7 @@ class PostResult:
     style: str = "single"  # how the post was laid out (styles.py); "single" is the photo as shot
     color_grade: str = "natural"
     caption_mode: str = "field_note"
+    chapter_title: str | None = None
 
     @property
     def photos(self) -> list[Photo]:

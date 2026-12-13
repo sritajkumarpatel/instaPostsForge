@@ -10,10 +10,20 @@
     }
   },
   "17914013031311651": {
-    "fetched_at": "2026-12-12T06:40:09+00:00",
+    "fetched_at": "2026-12-13T05:19:27+00:00",
     "metrics": {
       "comments": 0,
       "likes": 1,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "17917021950557415": {
+    "fetched_at": "2026-12-13T05:19:32+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 6,
       "reach": 11,
       "saved": 0,
       "shares": 0
@@ -29,8 +39,28 @@
       "shares": 0
     }
   },
+  "17953515630472185": {
+    "fetched_at": "2026-12-13T05:19:34+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 4,
+      "reach": 9,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "17955435168320666": {
+    "fetched_at": "2026-12-13T05:19:35+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 5,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
   "17958944628316541": {
-    "fetched_at": "2026-12-12T06:40:10+00:00",
+    "fetched_at": "2026-12-13T05:19:27+00:00",
     "metrics": {
       "comments": 0,
       "likes": 4,
@@ -40,7 +70,7 @@
     }
   },
   "17973237362964685": {
-    "fetched_at": "2026-12-12T06:40:09+00:00",
+    "fetched_at": "2026-12-13T05:19:26+00:00",
     "metrics": {
       "comments": 0,
       "likes": 3,
@@ -50,7 +80,7 @@
     }
   },
   "17979534390169004": {
-    "fetched_at": "2026-12-12T06:40:11+00:00",
+    "fetched_at": "2026-12-13T05:19:28+00:00",
     "metrics": {
       "comments": 0,
       "likes": 2,
@@ -59,8 +89,18 @@
       "shares": 0
     }
   },
+  "17982564323916449": {
+    "fetched_at": "2026-12-13T05:19:34+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 2,
+      "reach": 12,
+      "saved": 0,
+      "shares": 0
+    }
+  },
   "17985939438137438": {
-    "fetched_at": "2026-12-12T06:40:12+00:00",
+    "fetched_at": "2026-12-13T05:19:30+00:00",
     "metrics": {
       "comments": 0,
       "likes": 4,
@@ -89,8 +129,18 @@
       "shares": 0
     }
   },
+  "18005032667806052": {
+    "fetched_at": "2026-12-13T05:19:33+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 5,
+      "reach": 12,
+      "saved": 0,
+      "shares": 0
+    }
+  },
   "18016081725005528": {
-    "fetched_at": "2026-12-12T06:40:11+00:00",
+    "fetched_at": "2026-12-13T05:19:29+00:00",
     "metrics": {
       "comments": 0,
       "likes": 4,
@@ -110,7 +160,7 @@
     }
   },
   "18026535497719455": {
-    "fetched_at": "2026-12-12T06:40:12+00:00",
+    "fetched_at": "2026-12-13T05:19:30+00:00",
     "metrics": {
       "comments": 0,
       "likes": 2,
@@ -120,11 +170,41 @@
     }
   },
   "18034241324681203": {
-    "fetched_at": "2026-12-12T06:40:11+00:00",
+    "fetched_at": "2026-12-13T05:19:29+00:00",
     "metrics": {
       "comments": 0,
       "likes": 7,
       "reach": 12,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18038229842906392": {
+    "fetched_at": "2026-12-13T05:19:37+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 2,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18038794511660353": {
+    "fetched_at": "2026-12-13T05:19:31+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 6,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18054651449814803": {
+    "fetched_at": "2026-12-13T05:19:34+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 5,
+      "reach": 13,
       "saved": 0,
       "shares": 0
     }
@@ -139,8 +219,18 @@
       "shares": 0
     }
   },
+  "18105117599562873": {
+    "fetched_at": "2026-12-13T05:19:30+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 3,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
   "18109190012343264": {
-    "fetched_at": "2026-12-12T06:40:09+00:00",
+    "fetched_at": "2026-12-13T05:19:26+00:00",
     "metrics": {
       "comments": 0,
       "likes": 3,
@@ -149,8 +239,18 @@
       "shares": 0
     }
   },
+  "18111233776976673": {
+    "fetched_at": "2026-12-13T05:19:38+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 4,
+      "reach": 14,
+      "saved": 0,
+      "shares": 0
+    }
+  },
   "18112860824231257": {
-    "fetched_at": "2026-12-12T06:40:11+00:00",
+    "fetched_at": "2026-12-13T05:19:28+00:00",
     "metrics": {
       "comments": 0,
       "likes": 4,
@@ -159,8 +259,68 @@
       "shares": 0
     }
   },
+  "18113111777212485": {
+    "fetched_at": "2026-12-13T05:19:31+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 2,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18115201303887480": {
+    "fetched_at": "2026-12-13T05:19:34+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 5,
+      "reach": 13,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18115451378207737": {
+    "fetched_at": "2026-12-13T05:19:36+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 4,
+      "reach": 12,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18120060089521845": {
+    "fetched_at": "2026-12-13T05:19:33+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 3,
+      "reach": 12,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18120149797821208": {
+    "fetched_at": "2026-12-13T05:19:35+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 3,
+      "reach": 12,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18120186907805292": {
+    "fetched_at": "2026-12-13T05:19:36+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 5,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
   "18121771255798913": {
-    "fetched_at": "2026-12-12T06:40:10+00:00",
+    "fetched_at": "2026-12-13T05:19:27+00:00",
     "metrics": {
       "comments": 0,
       "likes": 2,
@@ -170,11 +330,41 @@
     }
   },
   "18121790063003152": {
-    "fetched_at": "2026-12-12T06:40:10+00:00",
+    "fetched_at": "2026-12-13T05:19:28+00:00",
     "metrics": {
       "comments": 0,
       "likes": 3,
       "reach": 10,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18122099756001770": {
+    "fetched_at": "2026-12-13T05:19:31+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 6,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18131219914872930": {
+    "fetched_at": "2026-12-13T05:19:37+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 3,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18144010381724841": {
+    "fetched_at": "2026-12-13T05:19:32+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 4,
+      "reach": 13,
       "saved": 0,
       "shares": 0
     }
@@ -189,11 +379,31 @@
       "shares": 0
     }
   },
+  "18154989058555876": {
+    "fetched_at": "2026-12-13T05:19:36+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 1,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
   "18184421083427787": {
     "fetched_at": "2026-12-12T06:40:09+00:00",
     "metrics": {
       "comments": 0,
       "likes": 1,
+      "reach": 11,
+      "saved": 0,
+      "shares": 0
+    }
+  },
+  "18184643905440816": {
+    "fetched_at": "2026-12-13T05:19:38+00:00",
+    "metrics": {
+      "comments": 0,
+      "likes": 5,
       "reach": 11,
       "saved": 0,
       "shares": 0
@@ -220,7 +430,7 @@
     }
   },
   "18418170577085050": {
-    "fetched_at": "2026-12-12T06:40:11+00:00",
+    "fetched_at": "2026-12-13T05:19:29+00:00",
     "metrics": {
       "comments": 0,
       "likes": 4,

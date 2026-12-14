@@ -24,6 +24,21 @@ If two fit, choose the one a viewer would name first. A sunset over the sea is "
 
 calm, joyful, energetic, nostalgic, dramatic, romantic, playful, awe. Choose the feeling the photo gives a viewer, not the feeling of the people in it.
 
+## Shot style: pick exactly one
+
+| Shot style | Use it for |
+| --- | --- |
+| wide_vista | Sweeping landscape, horizon, or full scene establishing scale |
+| street_candid | Everyday life, people in motion, market or street timing |
+| architecture_geometry | Strong lines, symmetry, balconies, steps, bridges, patterns |
+| close_up_macro | Tight detail, flowers, insects, textures filling the frame |
+| minimal_negative_space | Single isolated subject with plenty of open sky, wall, or water |
+| portrait_subject | Person or animal as the primary close-to-mid subject |
+| silhouette_backlight | Subject darkened against sunset, window, or strong backlight |
+| night_lights | After-dark scenes, moon, city lights, neon, glowing lamps |
+| reflection_symmetry | Puddles, water, glass, or mirror-like framing |
+| overhead_detail | Flat-lay, food table, or top-down composition |
+
 ## Quality score from 1 to 10
 
 Score it as a scrolling viewer would: sharpness, exposure, composition, and how strongly it stops the scroll.

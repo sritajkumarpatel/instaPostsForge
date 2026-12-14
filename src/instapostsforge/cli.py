@@ -28,6 +28,7 @@ def _summary_lines(result) -> list[str]:
         "",
         f"**Status:** {status}",
         f"**Why this photo:** {result.plan_reason}",
+        f"**Visual & voice:** grade={result.color_grade}, caption={result.caption_mode}",
         "",
         "```",
         result.caption.render(),
@@ -90,14 +91,56 @@ def cmd_plan(args) -> int:
     profile = load_profile(args.profile, args.config)
     components = pipeline.Components.from_profile(profile, publish=False, command="plan")
     try:
-        plan = pipeline.plan_days(profile, components, args.days)
+        plan = pipeline.plan_days(profile, components, args.days, replan=args.replan, persist_queue=args.replan)
     finally:
         _audit(components)
     names = {p.id: p.name for p in components.source.list_photos()}
     for day, (photo, item) in enumerate(plan, start=1):
         extra = f" + {', '.join(names.get(i, i) for i in item.extra_ids)}" if item.extra_ids else ""
-        print(f"Day {day}: {photo.name}{extra}\n  Why: {item.reason}\n  Angle: {item.angle}\n")
+        tags = " · ".join(
+            part
+            for part in (item.chapter_title, item.style, item.color_grade, item.caption_mode)
+            if part
+        )
+        suffix = f" [{tags}]" if tags else ""
+        print(f"Day {day}: {photo.name}{extra}{suffix}\n  Why: {item.reason}\n  Angle: {item.angle}\n")
     print("\n".join(format_table(components.usage.summary())))
+    return 0
+
+
+def cmd_chapters(args) -> int:
+    profile = load_profile(args.profile, args.config)
+    components = pipeline.Components.from_profile(profile, publish=False, command="chapters")
+    try:
+        chapters, by_key = pipeline.plan_chapters_view(profile, components, replan=args.replan)
+    finally:
+        _audit(components)
+    if not chapters:
+        print(f"No visual chapters queued for profile '{args.profile}'.")
+        return 0
+    for idx, ch in enumerate(chapters, start=1):
+        print(f"Chapter {idx}: {ch.get('title') or 'Untitled'} ({ch.get('color_grade') or 'natural'})")
+        for n, it in enumerate(ch.get("items") or [], start=1):
+            p = by_key.get(it.get("photo_key") or "")
+            name = p.name if p else (it.get("photo_key") or "?")
+            extras = [by_key[k].name for k in (it.get("extra_keys") or []) if k in by_key]
+            extra_txt = f" + {', '.join(extras)}" if extras else ""
+            style_txt = it.get("style") or "single"
+            mode_txt = it.get("caption_mode") or "field_note"
+            print(f"  {n}. {name}{extra_txt} [{style_txt} · {mode_txt}]")
+        print()
+    print("\n".join(format_table(components.usage.summary())))
+    return 0
+
+
+def cmd_grid_preview(args) -> int:
+    profile = load_profile(args.profile, args.config)
+    components = pipeline.Components.from_profile(profile, publish=False, command="grid-preview")
+    try:
+        out_path = pipeline.build_grid_preview(profile, components)
+    finally:
+        _audit(components)
+    print(f"Saved 3x3 grid preview to {out_path}")
     return 0
 
 
@@ -265,6 +308,21 @@ def cmd_refresh_token(args) -> int:
     return 0
 
 
+def cmd_style_preview(args) -> int:
+    from .imaging import COLOR_GRADES, prepare_image
+
+    profile = load_profile(args.profile, args.config)
+    raw = args.image.read_bytes()
+    out_dir = Path("drafts") / "style-preview" / args.image.stem
+    out_dir.mkdir(parents=True, exist_ok=True)
+    intensity = float((profile.image.get("color_grading") or {}).get("intensity", 0.65))
+    for grade in COLOR_GRADES:
+        prepared = prepare_image(raw, profile.image, color_grade=grade, grade_intensity=intensity)
+        (out_dir / f"grade_{grade}.jpg").write_bytes(prepared.jpeg)
+    print(f"Saved {len(COLOR_GRADES)} colour grades to {out_dir}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="forge", description="Daily Instagram photo poster with an AI workflow.")
     parser.add_argument("--config", default=DEFAULT_CONFIG_PATH, type=Path)
@@ -276,6 +334,8 @@ def build_parser() -> argparse.ArgumentParser:
         ("preview", cmd_preview, "Run the whole workflow but save the post to drafts/ instead of publishing"),
         ("post", cmd_post, "Run the whole workflow and publish today's post"),
         ("plan", cmd_plan, "Show which photos the planner would post over the next days"),
+        ("chapters", cmd_chapters, "Inspect or build the queued visual chapters for a profile"),
+        ("grid-preview", cmd_grid_preview, "Render a 3x3 grid contact sheet of last 6 posted + next 3 planned photos"),
         ("check", cmd_check, "Verify the AI key, the Instagram token and quota, and the photo source"),
         ("refresh-token", cmd_refresh_token, "Extend the Instagram access token by 60 days"),
         ("usage", cmd_usage, "Show AI token usage and estimated cost for a month"),
@@ -286,8 +346,11 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--profile", "-p", default="main")
         if name == "plan":
             p.add_argument("--days", type=int, default=7)
+            p.add_argument("--replan", action="store_true", help="Discard any queued chapter plan and build a fresh one")
+        if name == "chapters":
+            p.add_argument("--replan", action="store_true", help="Discard any queued chapter plan and build a fresh one")
         if name in ("preview", "post", "plan"):
-            p.add_argument("--style", help="Post style for this run: any (the AI picks), single (as shot), palette, details, film, panorama, notes, popout, grid, story, contact_sheet, seamless or sequence")
+            p.add_argument("--style", help="Post style for this run: any (the AI picks), single (as shot), palette, details, film, mat, ambient_blur, panorama, notes, popout, grid, story, contact_sheet, seamless or sequence")
             p.add_argument("--mood", help="Only photos of this mood for this run")
             p.add_argument("--category", help="Only photos of this category (genre) for this run")
         if name == "refresh-token":
@@ -303,6 +366,10 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "reset":
             p.add_argument("--keep-catalog", action="store_true", help="Keep the photo analyses, so no photo is analysed again")
         p.set_defaults(func=func)
+    sp = sub.add_parser("style-preview", help="Render every colour grade on one local photo")
+    sp.add_argument("image", type=Path, help="Path to a sample JPEG/PNG/HEIC photo")
+    sp.add_argument("--profile", "-p", default="main")
+    sp.set_defaults(func=cmd_style_preview)
     return parser
 
 

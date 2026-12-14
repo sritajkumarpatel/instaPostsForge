@@ -15,7 +15,7 @@
     "style": "palette"
   },
   "h:08f1fc644a452df1df780050f82abb80": {
-    "caption": "This stray has claimed the warm tiles and won't budge. Green eyes on the lens, paws stretched out. Which street cat rules your warm spot?\n\nCut-out layout · photo unedited\n\n#catsofinstagram #petportrait #animalphotography #mobilephotography",
+    "caption": "This stray has claimed the warm tiles and won't budge. Green eyes on the lens, paws stretched out. Which street cat rules your warm spot?\n\nCut-out layout \u00b7 photo unedited\n\n#catsofinstagram #petportrait #animalphotography #mobilephotography",
     "hashtags": [
       "#catsofinstagram",
       "#petportrait",
@@ -73,7 +73,7 @@
     "style": "gallery"
   },
   "h:1843eea92bfaf8a2cede5d4442ebb520": {
-    "caption": "Saturday night darshan, and the pandal glows pink around Ganpati Bappa. Garlands hang still in the quiet. Ganpati Bappa Morya! 🙏\n\n#ganeshchaturthi #ganpatibappa #festivalsofindia #nightphotography",
+    "caption": "Saturday night darshan, and the pandal glows pink around Ganpati Bappa. Garlands hang still in the quiet. Ganpati Bappa Morya! \ud83d\ude4f\n\n#ganeshchaturthi #ganpatibappa #festivalsofindia #nightphotography",
     "hashtags": [
       "#ganeshchaturthi",
       "#ganpatibappa",
@@ -125,7 +125,7 @@
     "style": "poster"
   },
   "h:21beefd42c5b5e836189cb8329968146": {
-    "caption": "Evening darshan under soft pandal lights, garlands still fresh on Bappa. May he bless every home that comes to see him. Ganpati Bappa Morya! 🙏\n\n#ganeshchaturthi #ganpatibappa #templesofindia #festivalsofindia",
+    "caption": "Evening darshan under soft pandal lights, garlands still fresh on Bappa. May he bless every home that comes to see him. Ganpati Bappa Morya! \ud83d\ude4f\n\n#ganeshchaturthi #ganpatibappa #templesofindia #festivalsofindia",
     "hashtags": [
       "#ganeshchaturthi",
       "#ganpatibappa",
@@ -184,7 +184,7 @@
     "style": "poster"
   },
   "h:3b64bd7e194eb17f9c0b6d8df3276222": {
-    "caption": "Dusk settles over the Shiva linga, and the sky goes soft and still. Three white lines mark each tier in the fading light. Har Har Mahadev 🙏\n\n“Om Namah Shivaya”\n\n#shivalinga #mahadev #architecturephotography #templesofindia",
+    "caption": "Dusk settles over the Shiva linga, and the sky goes soft and still. Three white lines mark each tier in the fading light. Har Har Mahadev \ud83d\ude4f\n\n\u201cOm Namah Shivaya\u201d\n\n#shivalinga #mahadev #architecturephotography #templesofindia",
     "hashtags": [
       "#shivalinga",
       "#mahadev",
@@ -199,7 +199,7 @@
     "style": "film"
   },
   "h:40bb2b2066288e407bf91a966d71463c": {
-    "caption": "A wheel of neon light against the black night sky. Where is the clearest sky you've seen?\n\n“The night is more alive than the day.”\n\n#ferriswheel #neonlights #nightphotography #citylightsatnight",
+    "caption": "A wheel of neon light against the black night sky. Where is the clearest sky you've seen?\n\n\u201cThe night is more alive than the day.\u201d\n\n#ferriswheel #neonlights #nightphotography #citylightsatnight",
     "hashtags": [
       "#ferriswheel",
       "#neonlights",
@@ -348,7 +348,7 @@
     "style": "notes"
   },
   "h:7f1ded222162ae5c1c2c1ade9a49f6d9": {
-    "caption": "Brick walls, teal benches, a slow Sunday afternoon. Rust chairs wait by the tall windows. Which café corner in your city do you return to?\n\n#cafephotography #exposedbrick #urbanexplorer #interiordesign",
+    "caption": "Brick walls, teal benches, a slow Sunday afternoon. Rust chairs wait by the tall windows. Which caf\u00e9 corner in your city do you return to?\n\n#cafephotography #exposedbrick #urbanexplorer #interiordesign",
     "hashtags": [
       "#cafephotography",
       "#exposedbrick",
@@ -358,12 +358,14 @@
     "look": "plain",
     "media_id": "18105117599562873",
     "name": "IMG20260920163820.jpg",
-    "plan_reason": "Highest-scoring unposted photo (8) with no recent use of its main subject, and a calm Sunday-afternoon café mood suits a weekend post; the details style fits a busy interior and differs from the palette style of the latest post.",
+    "plan_reason": "Highest-scoring unposted photo (8) with no recent use of its main subject, and a calm Sunday-afternoon caf\u00e9 mood suits a weekend post; the details style fits a busy interior and differs from the palette style of the latest post.",
     "posted_at": "2026-11-25T22:40:13+00:00",
     "style": "film"
   },
   "h:7f905ca3df037232cfd9c5e9e7055dc2": {
     "caption": "Two tabbies, one carrier, no plans to sit still. Caught mid-tumble, plotting an escape. Has your pet ever plotted a carrier escape?\n\n#kittensofinstagram #catsofinstagram #petportrait #animalphotography",
+    "caption_mode": "dry_one_liner",
+    "color_grade": "kodak_gold",
     "hashtags": [
       "#kittensofinstagram",
       "#catsofinstagram",
@@ -372,6 +374,20 @@
     ],
     "look": "field_notes",
     "media_id": "18113111777212485",
+    "meta": {
+      "category": "animals",
+      "colors": [
+        "grey",
+        "brown",
+        "cream",
+        "yellow",
+        "navy"
+      ],
+      "is_carousel": false,
+      "mood": "playful",
+      "orientation": "portrait",
+      "shot_style": "portrait_subject"
+    },
     "name": "IMG20261115195400.jpg",
     "plan_reason": "Playful mood is missing from the last week and animals were last posted on Nov 28, while the main subject kitten has not appeared recently; notes suits the two kittens as two distinct things to point at, and film was used most recently.",
     "posted_at": "2026-12-09T00:17:19+00:00",
@@ -406,7 +422,7 @@
     "style": "details"
   },
   "h:8adb7a2cbae42ae14112e8bb824c215d": {
-    "caption": "Carved lotus petals open quietly beneath the bronze. Each leaf is cut with care, and the calm settles the corner. Om Mani Padme Hum 🙏\n\n#buddhastatue #sculpturephotography #architecturephotography #mobilephotography",
+    "caption": "Carved lotus petals open quietly beneath the bronze. Each leaf is cut with care, and the calm settles the corner. Om Mani Padme Hum \ud83d\ude4f\n\n#buddhastatue #sculpturephotography #architecturephotography #mobilephotography",
     "hashtags": [
       "#buddhastatue",
       "#sculpturephotography",
@@ -421,7 +437,7 @@
     "style": "palette"
   },
   "h:8d0d044f0a313acaa2bbc2ef1d97c662": {
-    "caption": "Sparks shoot up and the ground glows orange! A cone firework roars on dusty soil, smoke curling into the dark. Darkest or clearest sky you've seen?\n\nCut-out layout · photo unedited\n\n#fireworkphotography #longexposure #nightphotography #citylightsatnight #festivallights",
+    "caption": "Sparks shoot up and the ground glows orange! A cone firework roars on dusty soil, smoke curling into the dark. Darkest or clearest sky you've seen?\n\nCut-out layout \u00b7 photo unedited\n\n#fireworkphotography #longexposure #nightphotography #citylightsatnight #festivallights",
     "hashtags": [
       "#fireworkphotography",
       "#longexposure",
@@ -497,7 +513,7 @@
     "style": "palette"
   },
   "h:9dab290653869202e8474a646f9c9efe": {
-    "caption": "A heavy silence in the night sky. Soft clouds break around the moon, leaving it small and solitary. Where have you seen the clearest night sky?\n\n“The moon is a mirror for the quiet parts of the soul.”\n\n#moonphotography #astrophotography #nightphotography",
+    "caption": "A heavy silence in the night sky. Soft clouds break around the moon, leaving it small and solitary. Where have you seen the clearest night sky?\n\n\u201cThe moon is a mirror for the quiet parts of the soul.\u201d\n\n#moonphotography #astrophotography #nightphotography",
     "hashtags": [
       "#moonphotography",
       "#astrophotography",
@@ -596,7 +612,7 @@
     "look": "plain",
     "media_id": "18120149797821208",
     "name": "IMG20260803105732.jpg",
-    "plan_reason": "Quality 7 and the strongest unposted option that avoids the recent moon, cat, flame, buddha and café subjects; every remaining photo is calm, so mood can't be varied today, and this is a macro, a category not posted since 18 November.",
+    "plan_reason": "Quality 7 and the strongest unposted option that avoids the recent moon, cat, flame, buddha and caf\u00e9 subjects; every remaining photo is calm, so mood can't be varied today, and this is a macro, a category not posted since 18 November.",
     "posted_at": "2026-12-01T04:04:06+00:00",
     "style": "film"
   },
@@ -631,7 +647,7 @@
     "style": "poster"
   },
   "h:c394304d66dcef632de65e9e895e3596": {
-    "caption": "Still and small, one flame in the dusk. A clay diya and its cotton wick glow amber on dark stone. Om Shanti 🙏\n\n#diyalights #festivallights #lowlightphotography #festivalsofindia",
+    "caption": "Still and small, one flame in the dusk. A clay diya and its cotton wick glow amber on dark stone. Om Shanti \ud83d\ude4f\n\n#diyalights #festivallights #lowlightphotography #festivalsofindia",
     "hashtags": [
       "#diyalights",
       "#festivallights",
@@ -646,7 +662,7 @@
     "style": "palette"
   },
   "h:c735cde78e07c300b6e1b320d3384bd5": {
-    "caption": "5:29 pm, and the clouds turned charcoal and gold. Vast rays break through the edges into a quiet, cream sky. Sunrise or sunset person?\n\n“Some moments are too enormous for words.”\n\n#sunrays #goldenhour #cloudporn #skyphotography",
+    "caption": "5:29 pm, and the clouds turned charcoal and gold. Vast rays break through the edges into a quiet, cream sky. Sunrise or sunset person?\n\n\u201cSome moments are too enormous for words.\u201d\n\n#sunrays #goldenhour #cloudporn #skyphotography",
     "hashtags": [
       "#sunrays",
       "#goldenhour",
@@ -661,7 +677,7 @@
     "style": "gallery"
   },
   "h:cae0b308c6552a8ed36dfd9ce4486c96": {
-    "caption": "Amid the noon palms, the Buddha keeps a still, settling peace. Visitors drift past, but the dark stone holds its quiet. Buddham Saranam Gacchami 🙏\n\n#buddhastatue #sculpturephotography #architecturephotography #mobilephotography",
+    "caption": "Amid the noon palms, the Buddha keeps a still, settling peace. Visitors drift past, but the dark stone holds its quiet. Buddham Saranam Gacchami \ud83d\ude4f\n\n#buddhastatue #sculpturephotography #architecturephotography #mobilephotography",
     "hashtags": [
       "#buddhastatue",
       "#sculpturephotography",
@@ -721,7 +737,7 @@
     "style": "film"
   },
   "h:d73fc70c8452455d468908418e71360c": {
-    "caption": "5:32 pm, and the sky opens up. Endless rays break behind a Shivalinga and Nandi, with rows of lingas and quiet birds further on. Har Har Mahadev 🙏\n\n#shivalinga #nandistatue #templesofindia #sunsetphotography",
+    "caption": "5:32 pm, and the sky opens up. Endless rays break behind a Shivalinga and Nandi, with rows of lingas and quiet birds further on. Har Har Mahadev \ud83d\ude4f\n\n#shivalinga #nandistatue #templesofindia #sunsetphotography",
     "hashtags": [
       "#shivalinga",
       "#nandistatue",
@@ -786,7 +802,7 @@
     "style": "gallery"
   },
   "h:f504050102b11121536ccaa17a3f1cc2": {
-    "caption": "6:42 pm, and the sky turned a soft lavender. Dusty purple clouds settle over a glow of salmon and pink. Sunset person or sunrise person?\n\n“The sky is a canvas of quiet transitions.”\n\n#cloudscape #eveningsky #skylovers #sunsetphotography",
+    "caption": "6:42 pm, and the sky turned a soft lavender. Dusty purple clouds settle over a glow of salmon and pink. Sunset person or sunrise person?\n\n\u201cThe sky is a canvas of quiet transitions.\u201d\n\n#cloudscape #eveningsky #skylovers #sunsetphotography",
     "hashtags": [
       "#cloudscape",
       "#eveningsky",

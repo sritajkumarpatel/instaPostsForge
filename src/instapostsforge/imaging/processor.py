@@ -18,6 +18,8 @@ from datetime import datetime
 
 from PIL import Image, ImageOps, ImageStat
 
+from .grading import apply_color_grade, to_srgb
+
 try:  # iPhone photos arrive as HEIC; support them when pillow-heif is installed.
     from pillow_heif import register_heif_opener
 
@@ -142,7 +144,14 @@ def _to_jpeg(image: Image.Image, quality: int, icc_profile: bytes | None = None,
     return out.getvalue()
 
 
-def prepare_image(original: bytes, settings: dict, focus: Focus | None = None) -> PreparedImage:
+def prepare_image(
+    original: bytes,
+    settings: dict,
+    focus: Focus | None = None,
+    *,
+    color_grade: str | None = None,
+    grade_intensity: float = 0.65,
+) -> PreparedImage:
     image = Image.open(io.BytesIO(original))
     taken_at = exif_time(image)
     # The colour profile (sRGB or Display P3 on newer phones) has no personal data; without it a wide-gamut
@@ -150,6 +159,10 @@ def prepare_image(original: bytes, settings: dict, focus: Focus | None = None) -
     icc_profile = image.info.get("icc_profile")
     image = ImageOps.exif_transpose(image).convert("RGB")
     shape = round(image.width / image.height, 3)
+
+    if color_grade:
+        image, icc_profile = to_srgb(image, icc_profile)
+        image = apply_color_grade(image, color_grade, intensity=grade_intensity)
 
     padded = cropped = False
     min_ratio, max_ratio = float(settings.get("min_ratio", 0.8)), float(settings.get("max_ratio", 1.91))

@@ -9,6 +9,7 @@ Costs are estimates from the per-model prices in config/profiles.yaml (ai.pricin
 from __future__ import annotations
 
 import json
+import threading
 import uuid
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -53,6 +54,7 @@ class UsageLog:
         self.dir = state_dir / profile / "usage"
         self.run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:6]
         self.entries: list[dict] = []
+        self._lock = threading.Lock()
 
     def record(
         self, *, agent: str, model: str, provider: str = "claude", tokens: dict | None = None,
@@ -74,10 +76,11 @@ class UsageLog:
         }
         if error:
             entry["error"] = error[:300]
-        self.entries.append(entry)
-        self.dir.mkdir(parents=True, exist_ok=True)
-        with (self.dir / f"{now:%Y-%m}.jsonl").open("a", encoding="utf-8") as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        with self._lock:
+            self.entries.append(entry)
+            self.dir.mkdir(parents=True, exist_ok=True)
+            with (self.dir / f"{now:%Y-%m}.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         return entry
 
     def summary(self) -> dict[str, dict]:

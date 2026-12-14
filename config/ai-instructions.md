@@ -6,18 +6,20 @@ This file holds the rules that apply to every photo. Rules for one kind of photo
 
 ## Voice
 
-- Write in clear, natural English. Sound like a person sharing a photo they love, not like a brand.
-- Prefer specific, sensory words (light, texture, weather, sound) over generic praise like "stunning" or "breathtaking".
+- Write in clear, natural English—the way a photographer writes a short margin note or shares a frame with a friend, never like a social-media copywriter.
+- Prefer specific, sensory words (light, texture, weather, sound) or a quiet 2–6 word title over generic praise like "stunning", "breathtaking", "quiet magic", or "frozen in time".
+- Do not narrate obvious objects in the photo when a brief observation or context works better.
+- Only ask a closing question when the chosen `caption_mode` is `gentle_question`; most posts should end on an understated statement or fragment.
 - No emoji in the first line. At most one emoji in the whole caption, and only when it adds something.
 
 ## Length
 
-- Short and crisp: the caption text is at most 150 characters (`ai.max_caption_text_chars`). One strong line beats three average ones.
+- Short and crisp: the caption text is at most 150 characters (`ai.max_caption_text_chars`). A 4-word title beats a forced two-sentence pitch.
 
 ## Content
 
-- Every caption is written fresh for its photo. Never reuse a caption, and never open two captions in a row the same way.
-- Quotes are optional. When used, an original line is preferred. Name an author only when certain.
+- Every caption is written fresh for its photo. Never reuse a caption, and never open or structure two captions in a row the same way.
+- Leave quotes out on everyday photos; reserve quotes for a verified sacred mantra or shloka on a devotional post.
 - Avoid current events unless the photo is clearly about them.
 
 ## Topics this account never touches
@@ -49,7 +51,7 @@ The account owner is Hindu, and these photos are personal and sacred, not sights
 
 ## Planning
 
-- Variety beats streaks: never the same main subject (a second moon, a second dog) within three days, and at most two posts with the same mood in a week. Categories are broad, so a cat after a dog or a flower macro after an insect macro is fine; just spread the categories across the folder over time.
+- Variety beats streaks: never the same main subject (a second moon, a second dog) within three days, at most two posts with the same mood in a week, and rotate `shot_style`, `style`, `color_grade`, and `caption_mode` so consecutive posts feel distinct.
 - When in doubt between two photos, prefer the sharper, better-lit one.
 
 ## People and privacy

@@ -1,5 +1,6 @@
 import io
 
+import pytest
 from PIL import Image
 
 from instapostsforge.imaging import Focus, focus_from, prepare_image
@@ -128,3 +129,16 @@ def test_odd_subject_numbers_are_ignored():
     assert focus_from({**good, "subject_left": None}) is None
     assert focus_from({**good, "subject_left": True}) is None
     assert focus_from(None) is None
+
+
+@pytest.mark.parametrize(
+    "grade",
+    ["natural", "classic_chrome", "portra_warm", "tucker_matte", "whitehead_night", "kodak_gold", "schaller_mono"],
+)
+def test_all_color_grades_produce_valid_jpegs(jpeg_factory, grade):
+    prepared = prepare_image(jpeg_factory(1200, 900, color=(180, 120, 70)), SETTINGS, color_grade=grade)
+    out = Image.open(io.BytesIO(prepared.jpeg))
+    assert out.size == (1200, 900)
+    if grade == "schaller_mono":
+        r, g, b = out.getpixel((600, 450))
+        assert abs(r - g) <= 2 and abs(g - b) <= 2

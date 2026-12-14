@@ -304,3 +304,77 @@ def test_strict_mode_skips_on_any_concern(tmp_path, photos):
     profile = make_profile(ai={"hashtags": {"min": 3, "max": 5}, "review": True, "max_revisions": 1, "on_review_reject": "skip"})
     with pytest.raises(pipeline.ReviewRejected):
         preview(tmp_path, photos, ai, profile)
+
+
+def test_shot_style_grades_and_caption_modes_rotate_without_repeats(tmp_path, distinct_jpeg):
+    files = {f"p{i}.jpg": distinct_jpeg(i, width=1200, height=900) for i in range(4)}
+    analyses = {
+        "p0.jpg": {"category": "city", "mood": "calm", "shot_style": "architecture_geometry", "main_subject": "arch"},
+        "p1.jpg": {"category": "street", "mood": "energetic", "shot_style": "architecture_geometry", "main_subject": "lane"},
+        "p2.jpg": {"category": "landscape", "mood": "joyful", "shot_style": "wide_vista", "main_subject": "hill"},
+        "p3.jpg": {"category": "animals", "mood": "playful", "shot_style": "portrait_subject", "main_subject": "dog"},
+    }
+    profile = make_profile(
+        ai={"hashtags": {"min": 3, "max": 5}, "review": True, "max_revisions": 1, "planning": {"no_repeat_category": True, "no_repeat_shot_style": True}},
+        image={"min_ratio": 0.8, "max_ratio": 1.91, "color_grading": {"enabled": True, "intensity": 0.65}},
+    )
+    results = []
+    for day in range(1, 5):
+        ai = FakeAI(plan_order=[f"p{i}.jpg" for i in range(4)], analyses=analyses)
+        results.append(pipeline.run(profile, components(tmp_path, files, ai), publish=True, today=date(2026, 11, day)))
+
+    assert results[0].photo.id == "p0.jpg"
+    assert results[1].photo.id == "p2.jpg"  # p1 repeated p0's shot_style, so p2 moved ahead
+    for prev, curr in zip(results, results[1:]):
+        assert prev.color_grade != curr.color_grade
+        assert prev.caption_mode != curr.caption_mode
+
+
+def test_devotional_and_food_rules_protect_colors_and_mode():
+    from instapostsforge.imaging import resolve_caption_mode, resolve_color_grade
+
+    grade = resolve_color_grade(
+        {"category": "food", "mood": "joyful"},
+        [],
+        photo_id="dosa.jpg",
+        planned_grade="schaller_mono",
+        grading_cfg={"enabled": True},
+    )
+    assert grade != "schaller_mono"
+    assert resolve_caption_mode({"category": "event", "is_devotional": True}, [], photo_id="durga.jpg", planned_mode="dry_one_liner") == "devotional"
+
+
+def test_three_column_grid_row_neighbor_check(tmp_path, distinct_jpeg):
+    from instapostsforge.agents import PlanItem
+    from instapostsforge.models import Photo
+    from instapostsforge.state import ProfileState
+
+    files = {f"p{i}.jpg": distinct_jpeg(i) for i in range(6)}
+    analyses = {
+        "p0.jpg": {"category": "street", "mood": "calm", "shot_style": "street_candid", "main_subject": "lane"},
+        "p1.jpg": {"category": "city", "mood": "joyful", "shot_style": "architecture_geometry", "main_subject": "arch"},
+        "p2.jpg": {"category": "macro", "mood": "nostalgic", "shot_style": "macro_closeup", "main_subject": "leaf"},
+        "p3.jpg": {"category": "sky", "mood": "dramatic", "shot_style": "macro_closeup", "main_subject": "cloud"},
+        "p4.jpg": {"category": "landscape", "mood": "calm", "shot_style": "wide_vista", "main_subject": "hill"},
+    }
+    state = ProfileState("test", tmp_path / "state")
+    for idx, pid in enumerate(("p2.jpg", "p1.jpg", "p0.jpg")):  # oldest -> newest so history[2] == p2.jpg (macro_closeup)
+        state.record_post(pid, photo_name=pid, media_id=f"m{idx}", caption="c", hashtags=["#a"], plan_reason="r", meta=analyses[pid])
+    profile = make_profile(ai={"hashtags": {"min": 3, "max": 5}, "planning": {"no_repeat_shot_style": True}})
+    order = [(Photo(id=pid, name=pid), PlanItem(pid, "r", "a")) for pid in ("p3.jpg", "p4.jpg")]
+    r = pipeline.Run(profile, components(tmp_path, files, FakeAI()), date(2026, 12, 9))
+    for pid, meta in analyses.items():
+        r.c.state.save_analysis(pid, pid, meta)
+    assert r.c.state.history()[2]["shot_style"] == "macro_closeup"
+    picked = r.keep_variety(order, 1)
+    assert picked[0][0].id == "p4.jpg"  # p3 matches history[2]'s macro_closeup, so p4 moved up
+
+
+def test_skip_review_for_minimal_posts(tmp_path, distinct_jpeg, monkeypatch):
+    monkeypatch.setenv("POST_STYLE", "single")
+    files = {"a.jpg": distinct_jpeg(1)}
+    ai = FakeAI(captions=["quiet street at six."])
+    profile = make_profile(ai={"hashtags": {"min": 3, "max": 5}, "review": True, "skip_review_for_minimal": True, "caption_modes": ["title_fragment"]})
+    result = pipeline.run(profile, components(tmp_path, files, ai), publish=True, today=date(2026, 12, 9))
+    assert result.caption_mode == "title_fragment"
+    assert ai.calls["review"] == []

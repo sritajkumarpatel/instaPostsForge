@@ -6,7 +6,7 @@ ModelClient (clients/). Add a provider by writing a client and registering it in
 
 from __future__ import annotations
 
-from .base import AIWorkflow, PlanItem, Review, SetPhoto
+from .base import AIWorkflow, ChapterItem, PlanItem, Review, SetPhoto
 
 
 def build_workflow(settings: dict, usage_log=None) -> AIWorkflow:
@@ -19,4 +19,4 @@ def build_workflow(settings: dict, usage_log=None) -> AIWorkflow:
     return AgentWorkflow(settings, client=build_client(settings["provider"]), usage_log=usage_log)
 
 
-__all__ = ["AIWorkflow", "PlanItem", "Review", "SetPhoto", "build_workflow"]
+__all__ = ["AIWorkflow", "ChapterItem", "PlanItem", "Review", "SetPhoto", "build_workflow"]

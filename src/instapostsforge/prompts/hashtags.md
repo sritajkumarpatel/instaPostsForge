@@ -4,8 +4,8 @@ $account_notes
 Choose between $min_tags and $max_tags hashtags for this post, as this mix:
 - specific (1 or 2): exactly what is in the photo: the subject, style or technique.
 - place (0 or 1): only when the analyst's notes give a place_name, and never when shows_private_home is true. Use the place's common tag (for example #udaipur, not #udaipurcitylakes2026).
-- niche (1): the community that follows this kind of photo, at the level of detail of the playbook's example tags.
-- community (0 or 1): a wider audience tag, still about this kind of photo (for example #streetphotography), never a general reach tag.
+- niche (1 or 2): the active curation or photography community for this subject, preferring mid-sized niche tags (~10k–500k posts, such as #indiastreetphotography or #westernghatsphotography) over bloated 50M+ generic tags (#naturephotography, #streetphotography, #landscape).
+- community (0 or 1): a specific camera/style/community tag (e.g. #mobilephotographyindia, #minimalframes, #filmframes), never a general reach tag.
 
 ## Rules
 
